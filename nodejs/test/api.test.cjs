@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { inspect } = require("node:util");
-const api = require("machi-regions");
+const api = require("@kurashina-design/machi-regions");
 const cases = require("../../tests/api-cases.json");
 
 for (const { function: name, args = [], options, checks } of cases) {

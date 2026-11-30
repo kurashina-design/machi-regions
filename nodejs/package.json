@@ -1,7 +1,11 @@
 {
-  "name": "machi-regions",
+  "name": "@kurashina-design/machi-regions",
   "version": "0.0.0",
   "description": "Offline prefecture and municipality data for Japan",
+  "author": {
+    "name": "Tomohiro Kaneda (Kurashina Design)",
+    "email": "oss@kurashina.jp"
+  },
   "license": "Apache-2.0 AND LicenseRef-PDL-1.0",
   "keywords": [
     "japan",

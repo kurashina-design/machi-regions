@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
-import { getMunicipality, listMunicipalities, listPrefectures } from "machi-regions";
+import { getMunicipality, listMunicipalities, listPrefectures } from "@kurashina-design/machi-regions";
 
 const page = await readFile(new URL("./index.html", import.meta.url));
 

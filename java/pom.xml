@@ -3,7 +3,7 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <groupId>dev.machiregions</groupId>
+  <groupId>jp.kurashina</groupId>
   <artifactId>machi-regions</artifactId>
   <version>0.0.0</version>
   <name>machi-regions</name>
@@ -18,6 +18,14 @@
       <distribution>repo</distribution>
     </license>
   </licenses>
+
+  <developers>
+    <developer>
+      <name>Tomohiro Kaneda</name>
+      <email>oss@kurashina.jp</email>
+      <organization>Kurashina Design</organization>
+    </developer>
+  </developers>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -42,7 +50,7 @@
     <resources>
       <resource>
         <directory>${project.basedir}/../data</directory>
-        <targetPath>dev/machiregions</targetPath>
+        <targetPath>jp/kurashina/machiregions</targetPath>
         <includes>
           <include>regions.json</include>
           <include>search-aliases.json</include>
@@ -74,6 +82,18 @@
       <plugin>
         <artifactId>maven-compiler-plugin</artifactId>
         <version>3.14.1</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>3.4.1</version>
+        <configuration>
+          <archive>
+            <manifestEntries>
+              <Automatic-Module-Name>jp.kurashina.machiregions</Automatic-Module-Name>
+            </manifestEntries>
+          </archive>
+        </configuration>
       </plugin>
       <plugin>
         <artifactId>maven-surefire-plugin</artifactId>

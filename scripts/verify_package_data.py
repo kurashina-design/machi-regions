@@ -84,8 +84,8 @@ def main():
                 if f"License-Expression: {LICENSE_EXPRESSION}".encode() not in metadata.splitlines():
                     raise SystemExit(f"{package.name}: METADATA lacks License-Expression: {LICENSE_EXPRESSION}")
             else:
-                data_matches = archive.read("dev/machiregions/regions.json") == expected
-                aliases_match = archive.read("dev/machiregions/search-aliases.json") == expected_aliases
+                data_matches = archive.read("jp/kurashina/machiregions/regions.json") == expected
+                aliases_match = archive.read("jp/kurashina/machiregions/search-aliases.json") == expected_aliases
             documents = {pattern: archive.read(find_member(names, pattern))
                          for pattern in BUNDLED_DOCUMENTS[package.suffix]}
 

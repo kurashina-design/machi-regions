@@ -5,7 +5,7 @@ import {
   getPrefectureWithMunicipalities,
   listPrefectures,
   prefecturesByCode,
-} from "machi-regions";
+} from "@kurashina-design/machi-regions";
 
 //console.log(listPrefectures());
 const prefectures = prefecturesByCode().byCode;

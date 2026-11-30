@@ -29,7 +29,7 @@ npm run build
 ```
 
 ```js
-import { getMunicipality, listMunicipalities, listPrefectures } from "machi-regions";
+import { getMunicipality, listMunicipalities, listPrefectures } from "@kurashina-design/machi-regions";
 
 const prefectures = listPrefectures();
 const iwate = listMunicipalities("03");

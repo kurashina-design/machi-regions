@@ -1,4 +1,4 @@
-package dev.machiregions;
+package jp.kurashina.machiregions;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

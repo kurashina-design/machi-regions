@@ -1,5 +1,5 @@
-import { getMunicipality, listMunicipalities, prefecturesByCode, searchMunicipalities } from "machi-regions";
-import type { MatchType, MunicipalityType, RegionSearchResult, Municipality } from "machi-regions";
+import { getMunicipality, listMunicipalities, prefecturesByCode, searchMunicipalities } from "@kurashina-design/machi-regions";
+import type { MatchType, MunicipalityType, RegionSearchResult, Municipality } from "@kurashina-design/machi-regions";
 
 const result = getMunicipality("01667");
 if (result !== null) {

@@ -1,4 +1,4 @@
-import dev.machiregions.MachiRegions;
+import jp.kurashina.machiregions.MachiRegions;
 
 public class JavaPackageSmoke {
     public static void main(String[] args) {

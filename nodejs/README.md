@@ -9,7 +9,7 @@
 ## インストール
 
 ```sh
-npm install machi-regions
+npm install @kurashina-design/machi-regions
 ```
 
 CIで検証している環境は Node.js 24 です。TypeScriptの型定義を同梱しています。
@@ -19,7 +19,7 @@ CIで検証している環境は Node.js 24 です。TypeScriptの型定義を�
 ES Modules と CommonJS のどちらからも使えます。
 
 ```js
-import { getMunicipality, listMunicipalities, listPrefectures } from "machi-regions";
+import { getMunicipality, listMunicipalities, listPrefectures } from "@kurashina-design/machi-regions";
 
 const prefectures = listPrefectures().items;      // コード順の47都道府県
 const iwate = listMunicipalities("03").items;     // 岩手県の市区町村
@@ -28,7 +28,7 @@ const belongsToIwate = morioka?.item.prefectureCode === "03";
 ```
 
 ```js
-const { listMunicipalities } = require("machi-regions");
+const { listMunicipalities } = require("@kurashina-design/machi-regions");
 
 // 札幌市本体を省き、札幌市中央区などの行政区を残す
 const hokkaido = listMunicipalities("01", { excludeDesignatedCities: true }).items;
@@ -50,7 +50,7 @@ const hokkaido = listMunicipalities("01", { excludeDesignatedCities: true }).ite
 ### 名前からの検索
 
 ```js
-import { searchMunicipalities } from "machi-regions";
+import { searchMunicipalities } from "@kurashina-design/machi-regions";
 
 const found = searchMunicipalities("福岡県粕屋郡粕屋町", { limit: 20 });
 // 先頭の1件を答えにするのは、完全一致が1件だけのとき

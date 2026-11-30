@@ -16,13 +16,13 @@ Node.js版・Python版と同じ[共通テストケース](../tests/api-cases.jso
 
 ```xml
 <dependency>
-  <groupId>dev.machiregions</groupId>
+  <groupId>jp.kurashina</groupId>
   <artifactId>machi-regions</artifactId>
   <version>0.0.0</version>
 </dependency>
 ```
 
-`dev.machiregions` は開発用のMaven座標です。公開用の `groupId` は未決です。
+Maven Central では `jp.kurashina:machi-regions` として公開する予定です。`0.0.0` は開発版の番号で、正式な版は未決です。Javaのパッケージ名とモジュール名（`Automatic-Module-Name`）は `jp.kurashina.machiregions` です。
 
 2026年11月18日にJDK 21で `mvn verify` を実行し、共通14ケースを含む16テストが通過しました。生成したJARの `regions.json` が共通データと一致し、JARと実行時依存関係を使って別ディレクトリからAPIを呼び出せることも確認しました。Java 8実行時の検証手順は [Package CI](../.github/workflows/ci.yml) にあります。
 
@@ -33,7 +33,7 @@ Node.js版・Python版と同じ[共通テストケース](../tests/api-cases.jso
 市区町村の一覧と逆引きでは、`county()` と `town()` で郡名と町・村の名前を取得できます。カナとローマ字は `countyKana()`、`countyRomaji()`、`townKana()`、`townRomaji()` です。該当しない場合は `null` です。
 
 ```java
-import dev.machiregions.MachiRegions;
+import jp.kurashina.machiregions.MachiRegions;
 
 public class Example {
     public static void main(String[] args) {

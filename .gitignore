@@ -12,8 +12,8 @@
 /nodejs/LICENSE
 /nodejs/LICENSING.md
 # npm pack の出力（nodejs/ 内とリポジトリルート）
-/nodejs/machi-regions-*.tgz
-/machi-regions-*.tgz
+/nodejs/kurashina-design-machi-regions-*.tgz
+/kurashina-design-machi-regions-*.tgz
 
 # Pythonのキャッシュ・仮想環境・配布物
 __pycache__/
