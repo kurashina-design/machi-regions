@@ -267,7 +267,7 @@ export function search<Item>(
   return Object.freeze({
     items: Object.freeze(items),
     totalMatches: ranked.length,
-    topMatchType: top ? matchTypes[top[0]] : null,
+    topMatchType: top ? matchTypes[top[0]] ?? null : null,
     topMatchCount: top ? ranked.filter(({ rank }) => rank[0] === top[0] && rank[1] === top[1]).length : 0,
   });
 }

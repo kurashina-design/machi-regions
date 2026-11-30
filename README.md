@@ -106,6 +106,20 @@ npx -y @kurashina-design/machi-regions-mcp
 
 クライアントへの登録方法、ツール一覧、入力制約は [MCPサーバーのREADME](mcp/README.md) を参照してください。
 
+## Webサイト
+
+`site/` は、英語と日本語のドキュメントと、動くデモ付きの使用例14件を載せたWebサイトです（Nuxt・Nuxt UI・Nuxt Content）。Node.js版のソースを直接読み込むので、どのデモもこのリポジトリのデータで動きます。公開先は https://machi-regions.kurashina.jp/ の予定です。リポジトリが公開されるまで、[Pages](.github/workflows/pages.yml) のワークフローは実行されません。
+
+```bash
+cd site
+npm install
+npm run dev       # http://localhost:4700
+npm run generate  # 静的サイトを .output/public に書き出す
+npm run preview   # 書き出したサイトを http://localhost:4710 で確認
+```
+
+使用例を追加するときは、`site/app/examples/` に Vue の単一ファイルコンポーネントを置き、`site/content/en/examples/` と `site/content/ja/examples/` に同じ名前の Markdown を書きます。ページには、そのファイルがそのままソースとして表示されます。
+
 ## 開発とテスト
 
 [Package CI](.github/workflows/ci.yml) は、`main` へのプッシュとプルリクエストで実行されます。GitHubのActions画面から手動で実行することもできます。

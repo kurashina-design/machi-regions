@@ -1,0 +1,115 @@
+{
+  "nav": {
+    "docs": "ドキュメント",
+    "examples": "使用例",
+    "github": "GitHub リポジトリ",
+    "language": "English",
+    "languageLabel": "英語に切り替える"
+  },
+  "hero": {
+    "badge": "Kurashina Design のオープンソース · Apache-2.0",
+    "title": "日本の都道府県・市区町村を、オフラインで正確に",
+    "description": "47都道府県と1,900を超える市区町村・行政区のデータを、アプリに同梱できます。コードで引く、一覧にする、名前・読み・ローマ字で探す。Node.js・Python・Java のどれでも同じ結果を返します。APIキーも通信も要りません。",
+    "examples": "使用例を見る",
+    "start": "はじめる",
+    "demoTitle": "入力しながら検索",
+    "demoHint": "かすやまち、粕屋郡粕屋町、Chuo-ku、伊達市、0320（コードの先頭）などを試してください。",
+    "demoPlaceholder": "市区町村の名前・読み・ローマ字・コード",
+    "demoEmpty": "該当する市区町村はありません。",
+    "demoMore": "ほかに {count} 件"
+  },
+  "stats": {
+    "prefectures": "都道府県",
+    "municipalities": "市区町村・行政区",
+    "languages": "言語で同じ結果",
+    "asOf": "データの基準日"
+  },
+  "features": {
+    "title": "できること",
+    "offline": {
+      "title": "オフラインで依存なし",
+      "description": "データはパッケージに入っています。APIキーも回数の制限もなく、実行時に通信しません。"
+    },
+    "official": {
+      "title": "公的な出典",
+      "description": "デジタル庁のアドレス・ベース・レジストリから作成。コード、読み、ローマ字、代表点を収録しています。"
+    },
+    "search": {
+      "title": "表記揺れに強い名前検索",
+      "description": "ひらがな、カタカナ、半角カナ、長音記号の有無を問わないローマ字、「粕屋郡」（正しくは糟屋郡）のような登録済みの揺れに対応します。"
+    },
+    "ambiguity": {
+      "title": "あいまいさを正直に返す",
+      "description": "検索結果は topMatchType と topMatchCount を返します。「伊達市」が2つあることを見落としません。"
+    },
+    "languages": {
+      "title": "Node.js・Python・Java",
+      "description": "3つのライブラリが1つのデータと1つのテストケースを共有し、同じJSONを返します。"
+    },
+    "mcp": {
+      "title": "AI 向けの MCP サーバー",
+      "description": "ローカルで動く machi-regions の MCP サーバーで、AI アシスタントが地域について根拠のある答えを返せます。"
+    }
+  },
+  "home": {
+    "examples": {
+      "title": "実際のフォームとデータのための使用例",
+      "description": "すべての使用例がこのページで動き、ソースもそのまま読めます。デモの横には、ライブラリが返した値がその場で表示されます。",
+      "link": "すべての使用例",
+      "count": "{count} 件の使用例"
+    }
+  },
+  "install": {
+    "title": "インストール",
+    "mcp": "MCP サーバー"
+  },
+  "brand": {
+    "title": "Kurashina Design のオープンソース",
+    "description": "machi-regions は Kurashina Design が設計・開発・保守し、Apache License 2.0 のオープンソースとして公開しています。同梱データは公共データ利用規約（第1.0版）に従います。",
+    "link": "GitHub の Kurashina Design"
+  },
+  "examples": {
+    "title": "使用例",
+    "description": "動くデモとそのソースです。どれもライブラリに同梱されたデータを使い、ブラウザの中で動きます。",
+    "tryIt": "試す",
+    "source": "ソース",
+    "categories": {
+      "forms": "フォーム",
+      "search": "名前検索",
+      "codes": "コード",
+      "data": "データと出力"
+    },
+    "categoryDescriptions": {
+      "forms": "住所や地域のフォームで使う選択欄と入力欄。",
+      "search": "表記揺れ、読み、ローマ字、同じ名前の市区町村。",
+      "codes": "市区町村コードの逆引き、検査、変換。",
+      "data": "同梱データから作る地図、集計、CSV、JSON。"
+    }
+  },
+  "demo": {
+    "state": "返ってきた値"
+  },
+  "docs": {
+    "toc": "このページの内容"
+  },
+  "footer": {
+    "by": "オープンソースの提供",
+    "copyright": "© 2026 Tomohiro Kaneda (Kurashina Design) · コード: Apache-2.0 · データ: PDL 1.0",
+    "attribution": "出典: デジタル庁「アドレス・ベース・レジストリ」（Kurashina Design が machi-regions で加工）",
+    "builtWith": "{nuxt}、{ui}、{content} で作成しています。"
+  },
+  "notFound": "ページが見つかりません",
+  "types": {
+    "city": "市",
+    "town": "町",
+    "village": "村",
+    "designated_city": "政令指定都市",
+    "designated_city_ward": "行政区",
+    "special_ward": "特別区"
+  },
+  "match": {
+    "exact": "完全一致",
+    "prefix": "前方一致",
+    "partial": "部分一致"
+  }
+}

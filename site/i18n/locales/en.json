@@ -1,0 +1,115 @@
+{
+  "nav": {
+    "docs": "Docs",
+    "examples": "Examples",
+    "github": "GitHub repository",
+    "language": "日本語",
+    "languageLabel": "Switch to Japanese"
+  },
+  "hero": {
+    "badge": "Open source by Kurashina Design · Apache-2.0",
+    "title": "Japanese regions, offline and exact",
+    "description": "All 47 prefectures and 1,900+ municipalities and wards of Japan, bundled with your app. Look them up by code, list them, and search them by name, kana or romaji, with the same results in Node.js, Python and Java. No API key, no network.",
+    "examples": "Browse the examples",
+    "start": "Get started",
+    "demoTitle": "Search as you type",
+    "demoHint": "Try かすやまち, 粕屋郡粕屋町, Chuo-ku, 伊達市 or 0320 (a code prefix).",
+    "demoPlaceholder": "Municipality name, kana, romaji or code",
+    "demoEmpty": "No municipality matches.",
+    "demoMore": "{count} more matches"
+  },
+  "stats": {
+    "prefectures": "prefectures",
+    "municipalities": "municipalities and wards",
+    "languages": "languages, same results",
+    "asOf": "data as of"
+  },
+  "features": {
+    "title": "What it does",
+    "offline": {
+      "title": "Offline and dependency-free",
+      "description": "The data ships inside the package. No API key, no rate limits, no network calls at runtime."
+    },
+    "official": {
+      "title": "Official source",
+      "description": "Built from the Digital Agency's Address Base Registry, with codes, kana, romaji and representative points."
+    },
+    "search": {
+      "title": "Forgiving name search",
+      "description": "Hiragana, katakana, half-width kana, romaji with or without macrons, and registered variants such as 粕屋郡 for 糟屋郡."
+    },
+    "ambiguity": {
+      "title": "Honest about ambiguity",
+      "description": "Every search reports topMatchType and topMatchCount, so you know when 伊達市 means two different cities."
+    },
+    "languages": {
+      "title": "Node.js, Python and Java",
+      "description": "Three libraries share one data file and one test suite, and return the same JSON."
+    },
+    "mcp": {
+      "title": "MCP server for AI",
+      "description": "Give AI assistants grounded answers about Japanese regions with the local machi-regions MCP server."
+    }
+  },
+  "home": {
+    "examples": {
+      "title": "Examples for real forms and data",
+      "description": "Every example runs on this page with its full source. Next to each demo, the values the library returned update live.",
+      "link": "All examples",
+      "count": "{count} examples"
+    }
+  },
+  "install": {
+    "title": "Install",
+    "mcp": "MCP server"
+  },
+  "brand": {
+    "title": "An open source project by Kurashina Design",
+    "description": "machi-regions is designed, built and maintained by Kurashina Design and published as open source under the Apache License 2.0. The bundled data follows the Public Data License (Version 1.0).",
+    "link": "Kurashina Design on GitHub"
+  },
+  "examples": {
+    "title": "Examples",
+    "description": "Live demos with their full source. Each one runs on the data bundled in the library, in your browser.",
+    "tryIt": "Try it",
+    "source": "Source",
+    "categories": {
+      "forms": "Forms",
+      "search": "Name search",
+      "codes": "Codes",
+      "data": "Data and output"
+    },
+    "categoryDescriptions": {
+      "forms": "Selects and inputs for address and region forms.",
+      "search": "Spelling variants, kana, romaji and ambiguous names.",
+      "codes": "Looking up, validating and converting municipality codes.",
+      "data": "Maps, statistics, CSV and JSON built from the bundled data."
+    }
+  },
+  "demo": {
+    "state": "Values, live"
+  },
+  "docs": {
+    "toc": "On this page"
+  },
+  "footer": {
+    "by": "An open source project by",
+    "copyright": "© 2026 Tomohiro Kaneda (Kurashina Design) · Code: Apache-2.0 · Data: PDL 1.0",
+    "attribution": "Source: Digital Agency, Address Base Registry (processed by Kurashina Design with machi-regions)",
+    "builtWith": "Built with {nuxt}, {ui} and {content}."
+  },
+  "notFound": "Page not found",
+  "types": {
+    "city": "City",
+    "town": "Town",
+    "village": "Village",
+    "designated_city": "Designated city",
+    "designated_city_ward": "Ward",
+    "special_ward": "Special ward"
+  },
+  "match": {
+    "exact": "exact",
+    "prefix": "prefix",
+    "partial": "partial"
+  }
+}

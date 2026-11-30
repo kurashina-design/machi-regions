@@ -43,4 +43,4 @@ claude mcp add machi-regions -- machi-regions-mcp
 
 ## データとライセンス
 
-コードは Apache License 2.0、同梱データは政府標準利用規約（第1.0版）に基づきます。詳しくはリポジトリの `LICENSING.md` と `NOTICE` を参照してください。
+コードは Apache License 2.0、同梱データは公共データ利用規約（第1.0版）に基づきます。詳しくはリポジトリの `LICENSING.md` と `NOTICE` を参照してください。

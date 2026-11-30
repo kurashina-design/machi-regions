@@ -152,3 +152,21 @@ jobs:
           path: java/target/*.jar
           if-no-files-found: error
           retention-days: 7
+
+  site:
+    # The Pages workflow is skipped while the repository is private, so build the site here too.
+    name: Website build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Type-check and generate the static site
+        working-directory: site
+        run: |
+          npm ci
+          npx nuxt typecheck
+          npx nuxt generate
