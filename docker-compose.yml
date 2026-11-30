@@ -1,0 +1,35 @@
+# CIのPython 3.9ジョブを、push する前に手元で再現する。
+#
+#   docker compose run --rm python39
+#
+# リポジトリは読み取り専用でマウントし、コンテナ内の作業ディレクトリにコピーしてから
+# scripts/ci/python-package.sh を実行する。手元の作業ツリーにはビルドの成果物を書き込まない。
+services:
+  python39:
+    image: python:3.9-slim-bookworm
+    volumes:
+      - .:/repository:ro
+      - pip-cache:/root/.cache/pip
+    working_dir: /work
+    environment:
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    command:
+      - bash
+      - -euc
+      - |
+        mkdir -p /work/python
+        # パッケージのソースと、ビルド・検証に使う原本だけをコピーする。
+        # python/ を丸ごとコピーしないのは、手元に残った build/ や egg-info、前回のビルドで
+        # コピーした regions.json・NOTICE を持ち込むと、CIの新しいチェックアウトと結果が変わるため。
+        # ビルドに使うファイルを python/ に追加したときは、ここにも追加する。
+        cp -R /repository/data /repository/scripts /repository/tests /repository/NOTICE /repository/LICENSE /repository/LICENSING.md /work/
+        cp /repository/python/pyproject.toml /repository/python/setup.py /repository/python/README.md /work/python/
+        cp -R /repository/python/tests /work/python/
+        mkdir -p /work/python/src
+        cp -R /repository/python/src/machi_regions /work/python/src/
+        rm -f /work/python/src/machi_regions/regions.json /work/python/src/machi_regions/search-aliases.json /work/python/src/machi_regions/NOTICE
+        find /work -name __pycache__ -type d -prune -exec rm -rf {} +
+        scripts/ci/python-package.sh /tmp/output
+
+volumes:
+  pip-cache:
