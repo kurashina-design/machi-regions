@@ -37,11 +37,11 @@ jobs:
 
           consumer="$RUNNER_TEMP/npm-consumer"
           mkdir -p "$consumer/nodejs/test" "$consumer/tests"
-          cp nodejs/test/api.test.cjs "$consumer/nodejs/test/"
+          cp nodejs/test/api.test.cjs nodejs/test/esm.test.mjs "$consumer/nodejs/test/"
           cp nodejs/test/public-types.ts "$consumer/nodejs/test/"
           cp tests/api-cases.json "$consumer/tests/"
           npm install --prefix "$consumer/nodejs" --offline --ignore-scripts --no-audit --no-fund "${packages[@]}"
-          node --test "$consumer/nodejs/test/api.test.cjs"
+          node --test "$consumer/nodejs/test/api.test.cjs" "$consumer/nodejs/test/esm.test.mjs"
           node nodejs/node_modules/typescript/bin/tsc --noEmit --strict --module Node16 --target ES2020 "$consumer/nodejs/test/public-types.ts"
       - uses: actions/upload-artifact@v7
         with:
@@ -108,12 +108,14 @@ jobs:
         with:
           python-version: '3.9'
       # The same script runs locally through docker-compose.yml.
-      - name: Build wheel, verify bundled data, and run tests against installed wheel
+      - name: Build sdist and wheel, verify bundled data, and test and type-check the installed wheel
         run: scripts/ci/python-package.sh "$RUNNER_TEMP"
       - uses: actions/upload-artifact@v7
         with:
-          name: python-wheel
-          path: ${{ runner.temp }}/python-packages/*.whl
+          name: python-packages
+          path: |
+            ${{ runner.temp }}/python-packages/*.whl
+            ${{ runner.temp }}/python-packages/*.tar.gz
           if-no-files-found: error
           retention-days: 7
 
@@ -130,11 +132,25 @@ jobs:
           java-version: |
             8
             17
-      - name: Run shared tests on Java 8 and build JAR
+      - name: Run shared tests on Java 8 and build the JAR, sources JAR and Javadoc JAR
         run: mvn -B -ntp -f java/pom.xml -Djvm="$JAVA_HOME_8_X64/bin/java" verify
       - name: Verify bundled data and run packaged JAR on Java 8
         run: |
-          jars=(java/target/*.jar)
+          # The main JAR only; the sources and Javadoc JARs carry no data.
+          jars=()
+          for jar in java/target/*.jar; do
+            case "$jar" in
+              *-sources.jar|*-javadoc.jar) ;;
+              *) jars+=("$jar") ;;
+            esac
+          done
+          if [ "${#jars[@]}" -ne 1 ]; then
+            echo "Expected exactly one main JAR in java/target" >&2
+            exit 1
+          fi
+          for classifier in sources javadoc; do
+            ls java/target/*-"$classifier".jar >/dev/null
+          done
           python3 scripts/verify_package_data.py "${jars[@]}"
 
           runtime="$RUNNER_TEMP/java-runtime"

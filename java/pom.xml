@@ -8,6 +8,8 @@
   <version>0.0.0</version>
   <name>machi-regions</name>
   <description>Offline prefecture and municipality data for Japan</description>
+  <!-- サイト（machi-regions.kurashina.jp）の公開後に、そのURLへ変える。 -->
+  <url>https://github.com/kurashina-design/machi-regions</url>
 
   <!-- データ（regions.json）は PDL1.0。適用範囲は JAR の META-INF/LICENSING.md に記載する。
        license を2つ並べると選択肢と解釈されるため、コードのライセンスだけを書く。 -->
@@ -26,6 +28,17 @@
       <organization>Kurashina Design</organization>
     </developer>
   </developers>
+
+  <scm>
+    <connection>scm:git:https://github.com/kurashina-design/machi-regions.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/kurashina-design/machi-regions.git</developerConnection>
+    <url>https://github.com/kurashina-design/machi-regions</url>
+  </scm>
+
+  <issueManagement>
+    <system>GitHub</system>
+    <url>https://github.com/kurashina-design/machi-regions/issues</url>
+  </issueManagement>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -99,6 +112,76 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <version>3.5.4</version>
       </plugin>
+      <!-- Maven Central は、ソースJARとJavadoc JARを求める。 -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-source-plugin</artifactId>
+        <version>3.4.0</version>
+        <executions>
+          <execution>
+            <id>attach-sources</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>jar-no-fork</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-javadoc-plugin</artifactId>
+        <version>3.12.0</version>
+        <configuration>
+          <!-- 自明な getter に @param・@return を求める missing だけを外し、壊れたリンクや HTML は失敗にする。 -->
+          <doclint>all,-missing</doclint>
+          <failOnWarnings>true</failOnWarnings>
+        </configuration>
+        <executions>
+          <execution>
+            <id>attach-javadocs</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>jar</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
     </plugins>
   </build>
+
+  <!-- 公開時だけ使う。署名鍵と Central のトークンは手元またはリリース用の環境に置き、リポジトリには置かない。 -->
+  <profiles>
+    <profile>
+      <id>central-release</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-gpg-plugin</artifactId>
+            <version>3.2.8</version>
+            <executions>
+              <execution>
+                <id>sign-artifacts</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>sign</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <version>0.12.0</version>
+            <extensions>true</extensions>
+            <configuration>
+              <publishingServerId>central</publishingServerId>
+              <autoPublish>false</autoPublish>
+              <waitUntil>validated</waitUntil>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>
