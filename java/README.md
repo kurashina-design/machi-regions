@@ -78,4 +78,4 @@ if (!found.items().isEmpty() && found.topMatchType() == MachiRegions.MatchType.E
 }
 ```
 
-検索結果には `items()` のほかに、該当件数の `totalMatches()`、先頭の一致の種類の `topMatchType()`、先頭と同じ順位の件数の `topMatchCount()` が付きます。`MunicipalitySearchOptions.builder()` では `prefectureCode`、`excludeDesignatedCities`、`limit` を指定できます。照合の規則は[APIリファレンス](../docs/api-reference.md#名前からの検索)を参照してください。
+検索結果には `items()` のほかに、該当件数の `totalMatches()`、先頭の一致の種類の `topMatchType()`、先頭と同じ順位の件数の `topMatchCount()` が付きます。`MunicipalitySearchOptions.builder()` では `prefectureCode`、`excludeDesignatedCities`、`limit` を指定できます。照合の規則は[名前検索の照合規則](../docs/name-search.md)を参照してください。

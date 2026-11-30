@@ -13,7 +13,7 @@ import java.util.Set;
 /**
  * Name search shared by searchPrefectures and searchMunicipalities.
  *
- * <p>The rules follow docs/api-reference.md#名前からの検索 and must stay identical to the Node.js and
+ * <p>The rules follow docs/name-search.md and must stay identical to the Node.js and
  * Python implementations. Keep each step in the same order as the design document.
  */
 final class NameSearch {

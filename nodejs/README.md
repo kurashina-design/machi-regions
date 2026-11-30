@@ -61,7 +61,7 @@ if (found.items.length > 0 && found.topMatchType === "exact" && found.topMatchCo
 
 郡を省いた名前、都道府県名を付けた名前、ひらがな、ローマ字でも引けます。「粕屋郡」（正しくは糟屋郡）のような表記揺れは、登録した別名で扱います。結果には、該当件数の `totalMatches`、先頭の一致の種類の `topMatchType`、先頭と同じ順位の件数の `topMatchCount` が付きます。オプションは `prefectureCode`、`excludeDesignatedCities`、`limit` です。
 
-引数・戻り値・各フィールドの意味は [APIリファレンス](https://github.com/kurashina-design/machi-regions/blob/main/docs/api-reference.md) を参照してください。検索の照合規則は[名前からの検索](https://github.com/kurashina-design/machi-regions/blob/main/docs/api-reference.md#名前からの検索)にあります。
+引数・戻り値・各フィールドの意味は [APIリファレンス](https://github.com/kurashina-design/machi-regions/blob/main/docs/api-reference.md) を参照してください。検索の照合規則は[名前検索の照合規則](https://github.com/kurashina-design/machi-regions/blob/main/docs/name-search.md)にあります。
 
 ## データの出典
 

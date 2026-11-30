@@ -1,5 +1,5 @@
 // Name search shared by searchPrefectures and searchMunicipalities.
-// The rules follow docs/api-reference.md#名前からの検索 and must stay identical to the Python and Java
+// The rules follow docs/name-search.md and must stay identical to the Python and Java
 // implementations. Keep each step in the same order as the design document.
 
 import type { MatchType } from "./types";

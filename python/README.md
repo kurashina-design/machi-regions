@@ -63,7 +63,7 @@ if found["items"] and found["top_match_type"] == "exact" and found["top_match_co
     print(found["items"][0]["code"])  # 40349（糟屋郡粕屋町）
 ```
 
-`search_prefectures(query)` と `search_municipalities(query, *, prefecture_code=None, exclude_designated_cities=False, limit=None)` は、名前・カナ・ローマ字で検索します。郡を省いた名前、都道府県名を付けた名前、ひらがなでも引けます。「粕屋郡」（正しくは糟屋郡）のような表記揺れは、登録した別名で扱います。結果には、該当件数の `total_matches`、先頭の一致の種類の `top_match_type`、先頭と同じ順位の件数の `top_match_count` が付きます。`limit` に `int` 以外を渡すと `TypeError` です。照合の規則は[名前からの検索](https://github.com/kurashina-design/machi-regions/blob/main/docs/api-reference.md#名前からの検索)を参照してください。
+`search_prefectures(query)` と `search_municipalities(query, *, prefecture_code=None, exclude_designated_cities=False, limit=None)` は、名前・カナ・ローマ字で検索します。郡を省いた名前、都道府県名を付けた名前、ひらがなでも引けます。「粕屋郡」（正しくは糟屋郡）のような表記揺れは、登録した別名で扱います。結果には、該当件数の `total_matches`、先頭の一致の種類の `top_match_type`、先頭と同じ順位の件数の `top_match_count` が付きます。`limit` に `int` 以外を渡すと `TypeError` です。照合の規則は[名前検索の照合規則](https://github.com/kurashina-design/machi-regions/blob/main/docs/name-search.md)を参照してください。
 
 ### JSONへの変換
 

@@ -1,5 +1,5 @@
 {
-  "description": "名前検索で使う表記揺れの表。docs/api-reference.md#名前からの検索 を参照。",
+  "description": "名前検索で使う表記揺れの表。docs/name-search.md の「別名と文字の置き換え」を参照。",
   "municipalities": [
     { "code": "02321", "names": ["鯵ヶ沢町"] },
     { "code": "04203", "names": ["塩釜市", "塩竃市"] },
