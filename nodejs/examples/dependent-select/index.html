@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>地域を選択</title>
+  <style>
+    body { margin: 0; color: #1b2526; background: #f3f6f5; font: 1rem/1.6 system-ui, sans-serif; }
+    main { max-width: 36rem; margin: 7vh auto; padding: clamp(1.5rem, 6vw, 3rem); background: white; border-radius: 1rem; }
+    h1 { margin: 0 0 1.5rem; font-size: 1.75rem; }
+    label { display: block; font-weight: 600; }
+    select, button { box-sizing: border-box; min-height: 2.75rem; border-radius: .4rem; font: inherit; }
+    select { width: 100%; margin: .35rem 0 1rem; padding: .45rem .6rem; border: 1px solid #687977; }
+    button { padding: .45rem 1rem; border: 0; color: white; background: #17594f; }
+    :focus-visible { outline: 3px solid #26786b; outline-offset: 2px; }
+    :disabled { opacity: .6; }
+    footer { color: #445551; font-size: .875rem; }
+    a { color: #17594f; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>地域を選択</h1>
+    <form id="region-form">
+      <label for="prefecture">都道府県</label>
+      <select id="prefecture" name="prefecture" required disabled>
+        <option value="">都道府県を選択</option>
+      </select>
+      <label for="municipality">市区町村・行政区</label>
+      <select id="municipality" name="municipality" required disabled>
+        <option value="">市区町村・行政区を選択</option>
+      </select>
+      <button disabled>選択を確認</button>
+    </form>
+    <p id="status" role="status"></p>
+    <footer id="source"></footer>
+  </main>
+  <script type="module">
+    const form = document.querySelector("#region-form");
+    const prefecture = document.querySelector("#prefecture");
+    const municipality = document.querySelector("#municipality");
+    const submit = form.querySelector("button");
+    const status = document.querySelector("#status");
+    let municipalityRequest;
+    let validationRequest;
+
+    function appendOptions(select, items) {
+      select.append(...items.map(({ name, code }) => new Option(name, code)));
+    }
+
+    async function fetchList(url, signal) {
+      const response = await fetch(url, { signal });
+      if (!response.ok) throw new Error("Failed to load regions");
+      return response.json();
+    }
+
+    function clearValidation() {
+      validationRequest?.abort();
+      status.textContent = "";
+    }
+
+    prefecture.addEventListener("change", async () => {
+      clearValidation();
+      municipalityRequest?.abort();
+      municipality.length = 1;
+      municipality.value = "";
+      municipality.disabled = true;
+      submit.disabled = true;
+      if (!prefecture.value) return;
+
+      municipalityRequest = new AbortController();
+      const { signal } = municipalityRequest;
+      status.textContent = "市区町村・行政区を読み込んでいます。";
+      try {
+        const query = new URLSearchParams({ prefecture: prefecture.value });
+        const { items } = await fetchList(`/api/municipalities?${query}`, signal);
+        if (signal.aborted) return;
+        appendOptions(municipality, items);
+        municipality.disabled = false;
+        status.textContent = "";
+      } catch {
+        if (!signal.aborted) status.textContent = "市区町村・行政区を読み込めませんでした。";
+      }
+    });
+
+    municipality.addEventListener("change", () => {
+      clearValidation();
+      submit.disabled = !municipality.value;
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearValidation();
+      validationRequest = new AbortController();
+      const { signal } = validationRequest;
+      const query = new URLSearchParams(new FormData(form));
+      try {
+        const response = await fetch(`/api/validate?${query}`, { signal });
+        if (!response.ok && response.status !== 400) throw new Error("Validation failed");
+        const { valid } = await response.json();
+        if (signal.aborted) return;
+        status.textContent = valid
+          ? `選択を確認しました（${query.get("prefecture")} / ${query.get("municipality")}）。`
+          : "市区町村・行政区が都道府県に属していません。";
+      } catch {
+        if (!signal.aborted) status.textContent = "選択を確認できませんでした。";
+      }
+    });
+
+    try {
+      const { items, source, asOf } = await fetchList("/api/prefectures");
+      appendOptions(prefecture, items);
+      prefecture.disabled = false;
+      const link = document.createElement("a");
+      link.href = source.url;
+      link.textContent = `${source.publisher} アドレス・ベース・レジストリ`;
+      document.querySelector("#source").append(
+        "出典 ",
+        link,
+        `の都道府県・市区町村マスターを ${source.processedBy} が加工（基準日 ${asOf}）。`,
+      );
+    } catch {
+      status.textContent = "都道府県を読み込めませんでした。";
+    }
+  </script>
+</body>
+</html>

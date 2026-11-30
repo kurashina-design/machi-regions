@@ -1,0 +1,40 @@
+# macOS・IDEのローカル設定
+.DS_Store
+.idea/
+*.iml
+
+# Node.jsの依存関係・ビルド成果物
+/nodejs/dist/
+/nodejs/node_modules/
+# ビルド時に共通JSONをコピーする先
+/nodejs/data/
+/nodejs/NOTICE
+/nodejs/LICENSE
+/nodejs/LICENSING.md
+# npm pack の出力（nodejs/ 内とリポジトリルート）
+/nodejs/machi-regions-*.tgz
+/machi-regions-*.tgz
+
+# Pythonのキャッシュ・仮想環境・配布物
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+/python/build/
+/python/dist/
+/python/*.egg-info/
+/python/src/*.egg-info/
+/python/src/machi_regions/regions.json
+/python/src/machi_regions/search-aliases.json
+/python/src/machi_regions/NOTICE
+# ビルド時に license-files 用にコピーする先
+/python/LICENSE
+/python/LICENSING.md
+/python/NOTICE
+
+# Javaのビルド成果物
+/java/target/
+/java/build/
+/java/.gradle/
+
+/dist/

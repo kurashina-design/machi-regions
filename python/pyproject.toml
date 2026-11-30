@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "machi-regions"
+version = "0.0.0"
+description = "Offline prefecture and municipality data for Japan"
+readme = "README.md"
+license = "Apache-2.0 AND LicenseRef-PDL-1.0"
+license-files = ["LICENSE", "LICENSING.md", "NOTICE"]
+requires-python = ">=3.9"
+keywords = ["japan", "prefecture", "municipality", "region", "address", "abr"]
+classifiers = [
+    "Natural Language :: Japanese",
+    "Programming Language :: Python :: 3",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/kurashina-design/machi-regions"
+Documentation = "https://github.com/kurashina-design/machi-regions/blob/main/docs/api-reference.md"
+Source = "https://github.com/kurashina-design/machi-regions/tree/main/python"
+Issues = "https://github.com/kurashina-design/machi-regions/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+machi_regions = ["regions.json", "search-aliases.json", "NOTICE", "py.typed"]

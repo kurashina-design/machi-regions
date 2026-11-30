@@ -1,0 +1,46 @@
+{
+  "name": "machi-regions",
+  "version": "0.0.0",
+  "description": "Offline prefecture and municipality data for Japan",
+  "license": "Apache-2.0 AND LicenseRef-PDL-1.0",
+  "keywords": [
+    "japan",
+    "prefecture",
+    "municipality",
+    "region",
+    "address",
+    "abr"
+  ],
+  "homepage": "https://github.com/kurashina-design/machi-regions#readme",
+  "bugs": {
+    "url": "https://github.com/kurashina-design/machi-regions/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kurashina-design/machi-regions.git",
+    "directory": "nodejs"
+  },
+  "type": "commonjs",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    "types": "./dist/src/index.d.ts",
+    "default": "./dist/src/index.js"
+  },
+  "files": [
+    "dist",
+    "LICENSING.md",
+    "NOTICE"
+  ],
+  "scripts": {
+    "prebuild": "node scripts/stage-data.cjs",
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/api.test.cjs",
+    "example": "npm run build && node examples/dependent-select/server.mjs",
+    "example:console": "npm run build && node examples/console/index.mjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

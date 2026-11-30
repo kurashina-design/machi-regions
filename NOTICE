@@ -1,0 +1,34 @@
+machi-regions
+Copyright 2026 Tomohiro Kaneda (Kurashina Design)
+
+このソフトウェアのコードは Apache License 2.0 で提供します（LICENSE を参照）。
+同梱する地域データ（regions.json）は、次の節に記載する公共データ利用規約（第1.0版）に従います。
+コードとデータの適用範囲は LICENSING.md を参照してください。
+
+----------------------------------------------------------------------
+同梱データの出典
+
+このパッケージに同梱する地域データ（regions.json）は、デジタル庁「アドレス・ベース・レジストリ」の
+次のデータセットを Kurashina Design が加工して作成したものです。
+
+- 都道府県マスター
+  https://data.address-br.digital.go.jp/mt_pref/mt_pref_all.csv.zip （配布ファイルの更新日 2024-03-12）
+- 市区町村マスター
+  https://data.address-br.digital.go.jp/mt_city/mt_city_all.csv.zip （配布ファイルの更新日 2024-03-12）
+- 都道府県マスター位置参照拡張
+  https://data.address-br.digital.go.jp/mt_pref_pos/mt_pref_pos_all.csv.zip （配布ファイルの更新日 2024-03-12）
+- 市区町村マスター位置参照拡張
+  https://data.address-br.digital.go.jp/mt_city_pos/mt_city_pos_all.csv.zip （配布ファイルの更新日 2024-03-14）
+
+データセットの案内: https://dataset.address-br.digital.go.jp/
+利用条件: 公共データ利用規約（第1.0版）（PDL1.0）
+  https://www.digital.go.jp/policies/base_registry_address_tos
+
+主な加工内容
+- 施行日・廃止日に基づき、2024-03-12 時点で有効な都道府県と市区町村・行政区を抽出した。
+- 2桁の都道府県コードと5桁の市区町村コードを取り出した（6桁コードは検証にのみ使用）。
+- 郡・市区町村・行政区の名前、カタカナ読み、ローマ字表記をつなげて表示名を作った。
+- 市区町村の区分（市、町、村、政令指定都市、その行政区、特別区）を判定した。
+- 位置参照拡張の代表点を緯度・経度として付けた。
+
+各CSVの SHA-256 と配布URLは regions.json の sources に記録しています。

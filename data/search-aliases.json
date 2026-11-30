@@ -1,0 +1,27 @@
+{
+  "description": "名前検索で使う表記揺れの表。docs/api-reference.md#名前からの検索 を参照。",
+  "municipalities": [
+    { "code": "02321", "names": ["鯵ヶ沢町"] },
+    { "code": "04203", "names": ["塩釜市", "塩竃市"] },
+    { "code": "08208", "names": ["竜ケ崎市"] },
+    { "code": "13307", "names": ["桧原村"] },
+    { "code": "15307", "names": ["聖篭町"] },
+    { "code": "20411", "names": ["下条村"] },
+    { "code": "20413", "names": ["天竜村"] },
+    { "code": "27229", "names": ["四条畷市"] },
+    { "code": "29207", "names": ["五条市"] },
+    { "code": "39405", "names": ["梼原町"] },
+    { "code": "42204", "names": ["諌早市"] },
+    { "code": "46527", "names": ["竜郷町"] },
+    { "code": "01700", "names": ["蕊取村"] }
+  ],
+  "counties": [
+    { "prefectureCode": "01", "county": "檜山郡", "names": ["桧山郡"] },
+    { "prefectureCode": "01", "county": "蘂取郡", "names": ["蕊取郡"] },
+    { "prefectureCode": "40", "county": "糟屋郡", "names": ["粕屋郡"] }
+  ],
+  "characters": [
+    { "from": "﨑", "to": "崎" },
+    { "from": "髙", "to": "高" }
+  ]
+}
