@@ -1,0 +1,45 @@
+{
+  "name": "@kurashina-design/machi-regions-mcp",
+  "version": "0.0.0",
+  "description": "Offline MCP server for Japanese prefecture and municipality data",
+  "author": {
+    "name": "Tomohiro Kaneda (Kurashina Design)",
+    "email": "oss@kurashina.jp"
+  },
+  "license": "Apache-2.0 AND LicenseRef-PDL-1.0",
+  "mcpName": "io.github.kurashina-design/machi-regions-mcp",
+  "keywords": ["mcp", "japan", "prefecture", "municipality", "address", "abr"],
+  "homepage": "https://github.com/kurashina-design/machi-regions#readme",
+  "bugs": {
+    "url": "https://github.com/kurashina-design/machi-regions/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kurashina-design/machi-regions.git",
+    "directory": "mcp"
+  },
+  "type": "module",
+  "bin": {
+    "machi-regions-mcp": "./dist/index.js"
+  },
+  "files": ["dist", "README.md", "LICENSE", "LICENSING.md", "NOTICE"],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "prebuild": "node scripts/stage-documents.cjs",
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@kurashina-design/machi-regions": "0.0.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@types/node": "24.10.1",
+    "typescript": "5.9.3"
+  }
+}

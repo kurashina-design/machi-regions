@@ -11,6 +11,12 @@
 /nodejs/NOTICE
 /nodejs/LICENSE
 /nodejs/LICENSING.md
+/mcp/dist/
+/mcp/node_modules/
+/mcp/kurashina-design-machi-regions-mcp-*.tgz
+/mcp/LICENSE
+/mcp/LICENSING.md
+/mcp/NOTICE
 # npm pack の出力（nodejs/ 内とリポジトリルート）
 /nodejs/kurashina-design-machi-regions-*.tgz
 /kurashina-design-machi-regions-*.tgz

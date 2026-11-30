@@ -50,6 +50,47 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  mcp:
+    name: Node.js 24 MCP npm package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Build core and MCP npm packages
+        run: |
+          mkdir -p "$RUNNER_TEMP/npm-packages"
+          npm ci --prefix nodejs
+          npm pack ./nodejs --pack-destination "$RUNNER_TEMP/npm-packages"
+          core_packages=("$RUNNER_TEMP"/npm-packages/kurashina-design-machi-regions-0.0.0.tgz)
+          npm install --prefix mcp --ignore-scripts --no-save --no-audit --no-fund "${core_packages[@]}"
+          npm test --prefix mcp
+          npm pack ./mcp --pack-destination "$RUNNER_TEMP/npm-packages"
+      - name: Verify installed MCP package and both protocol eras
+        run: |
+          consumer="$RUNNER_TEMP/mcp-consumer"
+          mkdir -p "$consumer/test"
+          cp mcp/test/package-smoke.mjs "$consumer/test/"
+          packages=("$RUNNER_TEMP"/npm-packages/*.tgz)
+          npm install --prefix "$consumer" --offline --ignore-scripts --no-audit --no-fund \
+            "${packages[@]}" @modelcontextprotocol/client@2.4.0
+          node "$consumer/test/package-smoke.mjs"
+          tar -tzf "$RUNNER_TEMP/npm-packages/kurashina-design-machi-regions-mcp-0.0.0.tgz" \
+            | grep -Fx 'package/LICENSE'
+          tar -tzf "$RUNNER_TEMP/npm-packages/kurashina-design-machi-regions-mcp-0.0.0.tgz" \
+            | grep -Fx 'package/LICENSING.md'
+          tar -tzf "$RUNNER_TEMP/npm-packages/kurashina-design-machi-regions-mcp-0.0.0.tgz" \
+            | grep -Fx 'package/NOTICE'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mcp-npm-package
+          path: ${{ runner.temp }}/npm-packages/kurashina-design-machi-regions-mcp-*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
   python:
     name: Python 3.9 wheel
     runs-on: ubuntu-24.04

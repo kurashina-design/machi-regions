@@ -96,6 +96,16 @@ const hokkaido = listMunicipalities("01", { excludeDesignatedCities: true });
 
 実行環境はJava 8以降です。JDK 17以降とMavenを使い、リポジトリのルートで `mvn -f java/pom.xml verify` を実行すると、共通JSONを同梱したJava 8対応のJARが生成されます。[Java版のビルド手順とAPIの使用例](java/README.md)
 
+## MCPサーバー
+
+`@kurashina-design/machi-regions-mcp` は、AIクライアントから6つの検索・取得・一覧ツールを使えるローカルMCPサーバーです。本体と同じ版のデータを使い、実行中は外部通信を行いません。
+
+```bash
+npx -y @kurashina-design/machi-regions-mcp
+```
+
+クライアントへの登録方法、ツール一覧、入力制約は [MCPサーバーのREADME](mcp/README.md) を参照してください。
+
 ## 開発とテスト
 
 [Package CI](.github/workflows/ci.yml) は、`main` へのプッシュとプルリクエストで実行されます。GitHubのActions画面から手動で実行することもできます。
@@ -103,6 +113,7 @@ const hokkaido = listMunicipalities("01", { excludeDesignatedCities: true });
 | ジョブ | 配布物の検証 |
 | --- | --- |
 | Node.js 24 | npmパッケージを一時ディレクトリにインストールして共通APIテストを実行 |
+| MCP (Node.js 24) | 本体とMCPのnpmパッケージを空の利用側ディレクトリに入れ、旧版・2026-07-28版のstdio接続を実行 |
 | Python 3.9 | wheelを新しい仮想環境にインストールして共通APIテストを実行 |
 | Java | JDK 17でビルドし、Java 8で共通APIテストと配布JARの動作確認を実行 |
 
@@ -118,6 +129,7 @@ Node.js版の依存関係とPython版をインストールした後、リポジ�
 
 ```sh
 npm --prefix nodejs test
+npm --prefix mcp test
 python3 -m unittest discover -s python/tests
 mvn -f java/pom.xml verify
 ```

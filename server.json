@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.kurashina-design/machi-regions-mcp",
+  "title": "machi-regions",
+  "description": "Offline Japanese prefecture and municipality lookup using Address Base Registry data.",
+  "version": "0.0.0",
+  "repository": {
+    "url": "https://github.com/kurashina-design/machi-regions",
+    "source": "github",
+    "subfolder": "mcp"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@kurashina-design/machi-regions-mcp",
+      "version": "0.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
