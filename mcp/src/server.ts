@@ -7,9 +7,11 @@ import {
   searchPrefectures,
 } from "@kurashina-design/machi-regions";
 import { McpServer } from "@modelcontextprotocol/server";
+import { createRequire } from "node:module";
 import * as z from "zod/v4";
 
-export const VERSION = "0.0.0";
+// The package.json next to dist/ is always included in the npm package, so the server reports the installed version.
+export const VERSION: string = (createRequire(import.meta.url)("../package.json") as { version: string }).version;
 export const ATTRIBUTION = "出典: デジタル庁「アドレス・ベース・レジストリ」（Kurashina Design が machi-regions で加工）";
 export const INTERNAL_ERROR = "Internal error in machi-regions-mcp. Please report it with the tool name and arguments.";
 
@@ -41,9 +43,9 @@ const matchFields = {
 };
 const provenanceFields = { source: sourceSchema, asOf: z.string(), attribution: z.string() };
 
-const code2 = z.string().regex(/^[0-9]{2}$/, "Use a two-digit string including any leading zero, for example \"03\".");
-const code5 = z.string().regex(/^[0-9]{5}$/, "Use a five-digit string including any leading zero, for example \"03201\".");
-const query = z.string().min(1, "Enter 1 to 100 characters.").max(100, "Enter no more than 100 characters.");
+const code2 = z.string({ error: "Use a two-digit string including any leading zero, for example \"03\"." }).regex(/^[0-9]{2}$/, "Use a two-digit string including any leading zero, for example \"03\".");
+const code5 = z.string({ error: "Use a five-digit string including any leading zero, for example \"03201\"." }).regex(/^[0-9]{5}$/, "Use a five-digit string including any leading zero, for example \"03201\".");
+const query = z.string({ error: "Enter the name as a string of 1 to 100 characters." }).min(1, "Enter 1 to 100 characters.").max(100, "Enter no more than 100 characters.");
 const annotations = { readOnlyHint: true, idempotentHint: true, openWorldHint: false } as const;
 
 type Api = {

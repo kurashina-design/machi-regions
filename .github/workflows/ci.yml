@@ -51,15 +51,20 @@ jobs:
           retention-days: 7
 
   mcp:
-    name: Node.js 24 MCP npm package
+    name: Node.js ${{ matrix.node }} MCP npm package
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # 20 is the minimum in mcp/package.json engines; 24 is the current LTS.
+        node: ['20', '24']
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: ${{ matrix.node }}
       - name: Build core and MCP npm packages
         run: |
           mkdir -p "$RUNNER_TEMP/npm-packages"
@@ -85,6 +90,7 @@ jobs:
           tar -tzf "$RUNNER_TEMP/npm-packages/kurashina-design-machi-regions-mcp-0.0.0.tgz" \
             | grep -Fx 'package/NOTICE'
       - uses: actions/upload-artifact@v7
+        if: matrix.node == '24'
         with:
           name: mcp-npm-package
           path: ${{ runner.temp }}/npm-packages/kurashina-design-machi-regions-mcp-*.tgz

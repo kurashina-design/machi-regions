@@ -3,7 +3,8 @@ import test from "node:test";
 import * as regions from "@kurashina-design/machi-regions";
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { ATTRIBUTION, INTERNAL_ERROR, createMcpServer } from "../dist/server.js";
+import { ATTRIBUTION, INTERNAL_ERROR, VERSION, createMcpServer } from "../dist/server.js";
+import { readFileSync } from "node:fs";
 
 async function connected(api, versionNegotiation) {
   const server = createMcpServer(api);
@@ -116,6 +117,16 @@ test("rejects unknown arguments and invalid limits for every tool", async () => 
       assert.equal(result.isError, true, name);
       assert.match(result.content[0].text, /Input validation error/);
     }
+    for (const [name, args, hint] of [
+      ["get_municipality", { code: 3201 }, /five-digit string including any leading zero/],
+      ["get_prefecture", { code: 3 }, /two-digit string including any leading zero/],
+      ["list_municipalities", { prefectureCode: 1 }, /two-digit string including any leading zero/],
+      ["search_municipalities", { query: 1 }, /string of 1 to 100 characters/],
+    ]) {
+      const result = await pair.client.callTool({ name, arguments: args });
+      assert.equal(result.isError, true, name);
+      assert.match(result.content[0].text, hint, name);
+    }
     const tooLarge = await pair.client.callTool({
       name: "search_municipalities", arguments: { query: "市", limit: 101 },
     });
@@ -166,5 +177,23 @@ test("serves both legacy and modern protocol eras over stdio", async () => {
     } finally {
       await client.close();
     }
+  }
+});
+
+test("reports one version across package.json, server.json, and serverInfo", async () => {
+  const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  const serverJson = JSON.parse(readFileSync(new URL("../../server.json", import.meta.url), "utf8"));
+  assert.equal(VERSION, packageJson.version);
+  assert.equal(serverJson.name, packageJson.mcpName);
+  assert.equal(serverJson.version, packageJson.version);
+  const npmPackages = serverJson.packages.filter((entry) => entry.registryType === "npm");
+  assert.equal(npmPackages.length, 1);
+  assert.equal(npmPackages[0].identifier, packageJson.name);
+  assert.equal(npmPackages[0].version, packageJson.version);
+  const pair = await connected(regions);
+  try {
+    assert.equal(pair.client.getServerVersion().version, packageJson.version);
+  } finally {
+    await close(pair);
   }
 });
