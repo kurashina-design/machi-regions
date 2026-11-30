@@ -121,7 +121,7 @@ const prefectureEntries: readonly SearchEntry<Prefecture>[] = prefectures.map(
 );
 const municipalityEntries: readonly SearchEntry<Municipality>[] = dataset.municipalities.map(
   (record) => municipalityEntry(
-    record, municipalitiesByCode.get(record.code)!, prefectureCodeIndex[record.prefectureCode]!.name, searchTables,
+    record, municipalitiesByCode.get(record.code)!, prefectureCodeIndex[record.prefectureCode]!, searchTables,
   ),
 );
 

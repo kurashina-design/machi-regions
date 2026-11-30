@@ -4,7 +4,7 @@ import { searchMunicipalities } from "@kurashina-design/machi-regions";
 // Different ways people write the same places. Each one finds the official ABR name.
 const queries = [
   "粕屋郡粕屋町", // registered county variant of 糟屋郡
-  "福岡県かすやまち", // prefecture name + hiragana
+  "ふくおかけん かすやまち", // prefecture and name in hiragana
   "ｶｽﾔﾏﾁ", // half-width katakana
   "竜ケ崎市", // registered variant of 龍ケ崎市
   "塩釜市", // registered variant of 塩竈市

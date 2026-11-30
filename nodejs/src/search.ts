@@ -82,6 +82,14 @@ export interface SearchEntry<Item> {
   readonly romaji: readonly string[];
   readonly designatedCity: boolean;
   readonly prefectureCode?: string;
+  /** Kana and romaji keys that start with the prefecture, each paired with that prefix. */
+  readonly prefixedKana: readonly PrefixedKey[];
+  readonly prefixedRomaji: readonly PrefixedKey[];
+}
+
+interface PrefixedKey {
+  readonly key: string;
+  readonly prefix: string;
 }
 
 interface NameRecord {
@@ -140,7 +148,18 @@ export function prefectureEntry<Item>(
     kana: unique([baseForm(record.nameKana)]),
     romaji: unique([romajiForm(baseForm(record.nameRomaji))]),
     designatedCity: false,
+    prefixedKana: [],
+    prefixedRomaji: [],
   };
+}
+
+// Romaji suffix of a prefecture, chosen by the last character of its name. 北海道 has none.
+const prefectureSuffixes: Readonly<Record<string, string>> = { "県": "ken", "都": "to", "府": "fu" };
+
+/** Return the normalized kana and romaji prefixes, such as イワテケン and iwateken. */
+export function prefecturePrefixes(prefecture: NameRecord): [kana: string, romaji: string] {
+  const suffix = prefectureSuffixes[prefecture.name.slice(-1)] ?? "";
+  return [baseForm(prefecture.nameKana), romajiForm(baseForm(prefecture.nameRomaji + suffix))];
 }
 
 /** Return the name keys before normalization, each with whether it is the official name. */
@@ -172,8 +191,9 @@ function municipalityNameTexts(
 }
 
 export function municipalityEntry<Item>(
-  record: MunicipalityRecord, item: Item, prefectureName: string, tables: AliasTables,
+  record: MunicipalityRecord, item: Item, prefecture: NameRecord, tables: AliasTables,
 ): SearchEntry<Item> {
+  const prefectureName = prefecture.name;
   const names: NameKey[] = [];
   for (const [text, official] of municipalityNameTexts(record, tables)) {
     names.push(nameKey(text, official, tables.characters));
@@ -189,14 +209,19 @@ export function municipalityEntry<Item>(
     kana.push(record.wardKana!);
     romaji.push(record.wardRomaji!);
   }
+  const kanaKeys = unique(kana.map(baseForm));
+  const romajiKeys = unique(romaji.map((text) => romajiForm(baseForm(text))));
+  const [kanaPrefix, romajiPrefix] = prefecturePrefixes(prefecture);
   return {
     code: record.code,
     item,
     names,
-    kana: unique(kana.map(baseForm)),
-    romaji: unique(romaji.map((text) => romajiForm(baseForm(text)))),
+    kana: kanaKeys,
+    romaji: romajiKeys,
     designatedCity: record.municipalityType === "designated_city",
     prefectureCode: record.prefectureCode,
+    prefixedKana: kanaKeys.map((key) => ({ key: kanaPrefix + key, prefix: kanaPrefix })),
+    prefixedRomaji: romajiKeys.map((key) => ({ key: romajiPrefix + key, prefix: romajiPrefix })),
   };
 }
 
@@ -236,6 +261,8 @@ function rank<Item>(entry: SearchEntry<Item>, basic: string, variant: string, ro
   }
   if (basic) for (const key of entry.kana) consider(match(basic, key), BASIC);
   if (romaji) for (const key of entry.romaji) consider(match(romaji, key), BASIC);
+  for (const { key, prefix } of entry.prefixedKana) consider(matchName(basic, key, prefix), BASIC);
+  for (const { key, prefix } of entry.prefixedRomaji) consider(matchName(romaji, key, prefix), BASIC);
   return best;
 }
 

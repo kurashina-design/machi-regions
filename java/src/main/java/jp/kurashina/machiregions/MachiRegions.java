@@ -1364,7 +1364,7 @@ public final class MachiRegions {
         List<NameSearch.Entry<Municipality>> municipalityEntries = new ArrayList<>();
         for (Municipality item : dataset.municipalities) {
             municipalityEntries.add(NameSearch.municipalityEntry(
-                    item, prefecturesByCode.get(item.prefectureCode()).name(), searchTables));
+                    item, prefecturesByCode.get(item.prefectureCode()), searchTables));
         }
 
         String asOf = dataset.asOf;

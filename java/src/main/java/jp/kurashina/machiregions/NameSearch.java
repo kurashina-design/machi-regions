@@ -162,9 +162,13 @@ final class NameSearch {
         final List<String> romaji;
         final boolean designatedCity;
         final String prefectureCode;
+        // Kana and romaji keys that start with the prefecture, each paired with that prefix.
+        final List<PrefixedKey> prefixedKana;
+        final List<PrefixedKey> prefixedRomaji;
 
         private Entry(String code, T item, List<NameKey> names, List<String> kana, List<String> romaji,
-                boolean designatedCity, String prefectureCode) {
+                boolean designatedCity, String prefectureCode,
+                List<PrefixedKey> prefixedKana, List<PrefixedKey> prefixedRomaji) {
             this.code = code;
             this.item = item;
             this.names = names;
@@ -172,7 +176,27 @@ final class NameSearch {
             this.romaji = romaji;
             this.designatedCity = designatedCity;
             this.prefectureCode = prefectureCode;
+            this.prefixedKana = prefixedKana;
+            this.prefixedRomaji = prefixedRomaji;
         }
+    }
+
+    static final class PrefixedKey {
+        final String key;
+        final String prefix;
+
+        PrefixedKey(String key, String prefix) {
+            this.key = key;
+            this.prefix = prefix;
+        }
+    }
+
+    private static List<PrefixedKey> prefixed(String prefix, List<String> keys) {
+        List<PrefixedKey> result = new ArrayList<>();
+        for (String key : keys) {
+            result.add(new PrefixedKey(prefix + key, prefix));
+        }
+        return result;
     }
 
     private static List<String> unique(List<String> values) {
@@ -190,7 +214,31 @@ final class NameSearch {
         return new Entry<>(item.code(), item, names,
                 unique(Collections.singletonList(baseForm(item.nameKana()))),
                 unique(Collections.singletonList(romajiForm(baseForm(item.nameRomaji())))),
-                false, null);
+                false, null, Collections.<PrefixedKey>emptyList(), Collections.<PrefixedKey>emptyList());
+    }
+
+    /** Romaji suffix of a prefecture, chosen by the last character of its name. 北海道 has none. */
+    private static String prefectureSuffix(String name) {
+        switch (name.substring(name.length() - 1)) {
+            case "県":
+                return "ken";
+            case "都":
+                return "to";
+            case "府":
+                return "fu";
+            default:
+                return "";
+        }
+    }
+
+    /** Normalized kana prefix of a prefecture, such as イワテケン. */
+    static String kanaPrefix(MachiRegions.Prefecture prefecture) {
+        return baseForm(prefecture.nameKana());
+    }
+
+    /** Normalized romaji prefix of a prefecture, such as iwateken. */
+    static String romajiPrefix(MachiRegions.Prefecture prefecture) {
+        return romajiForm(baseForm(prefecture.nameRomaji() + prefectureSuffix(prefecture.name())));
     }
 
     private static final class NameText {
@@ -233,7 +281,8 @@ final class NameSearch {
     }
 
     static Entry<MachiRegions.Municipality> municipalityEntry(
-            MachiRegions.Municipality record, String prefectureName, Tables tables) {
+            MachiRegions.Municipality record, MachiRegions.Prefecture prefecture, Tables tables) {
+        String prefectureName = prefecture.name();
         List<NameKey> names = new ArrayList<>();
         for (NameText text : municipalityNameTexts(record, tables)) {
             names.add(new NameKey(text.text, text.official, tables.characters, null));
@@ -259,9 +308,12 @@ final class NameSearch {
         for (String text : romaji) {
             romajiKeys.add(romajiForm(baseForm(text)));
         }
-        return new Entry<>(record.code(), record, names, unique(kanaKeys), unique(romajiKeys),
+        List<String> uniqueKana = unique(kanaKeys);
+        List<String> uniqueRomaji = unique(romajiKeys);
+        return new Entry<>(record.code(), record, names, uniqueKana, uniqueRomaji,
                 record.municipalityType() == MachiRegions.MunicipalityType.DESIGNATED_CITY,
-                record.prefectureCode());
+                record.prefectureCode(),
+                prefixed(kanaPrefix(prefecture), uniqueKana), prefixed(romajiPrefix(prefecture), uniqueRomaji));
     }
 
     private static int match(String query, String key, boolean allowPartial) {
@@ -311,6 +363,12 @@ final class NameSearch {
             for (String key : entry.romaji) {
                 best = better(best, match(romaji, key, true), BASIC);
             }
+        }
+        for (PrefixedKey key : entry.prefixedKana) {
+            best = better(best, matchName(basic, key.key, key.prefix), BASIC);
+        }
+        for (PrefixedKey key : entry.prefixedRomaji) {
+            best = better(best, matchName(romaji, key.key, key.prefix), BASIC);
         }
         return best;
     }

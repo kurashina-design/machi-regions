@@ -113,14 +113,14 @@ def _search_entries(data: dict[str, Any]) -> tuple[
     dict[str, str], tuple[_search._Entry, ...], tuple[_search._Entry, ...]
 ]:
     municipality_aliases, county_aliases, characters = _search.alias_tables(_read_json("search-aliases.json"))
-    prefecture_names = {record["code"]: record["name"] for record in data["prefectures"]}
+    prefecture_records = {record["code"]: record for record in data["prefectures"]}
     prefecture_entries = tuple(
         _search.prefecture_entry(record, _by_code[record["code"]], characters)
         for record in data["prefectures"]
     )
     municipality_entries = tuple(
         _search.municipality_entry(
-            record, _municipalities[record["code"]], prefecture_names[record["prefectureCode"]],
+            record, _municipalities[record["code"]], prefecture_records[record["prefectureCode"]],
             municipality_aliases, county_aliases, characters,
         )
         for record in data["municipalities"]

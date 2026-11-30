@@ -2,7 +2,7 @@
 import { prefecturesByCode, searchMunicipalities } from "@kurashina-design/machi-regions";
 
 // Place names typed by people, for example in an imported customer list.
-const input = ref(["岩手県紫波町", "福岡県 粕屋町", "府中市", "東京都府中市", "Sapporo-shi Chuo-ku", "さいたま市", "北海道"].join("\n"));
+const input = ref(["岩手県紫波町", "ふくおかけん かすやまち", "府中市", "東京都府中市", "Sapporo-shi Chuo-ku", "さいたま市", "北海道"].join("\n"));
 const prefectures = prefecturesByCode().byCode;
 
 const rows = computed(() => input.value.split(/\r?\n/).filter((line) => line.trim()).map((text) => {

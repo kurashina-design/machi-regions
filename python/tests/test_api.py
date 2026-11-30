@@ -109,6 +109,18 @@ class ApiTests(unittest.TestCase):
         aliases = json.loads((root / "data" / "search-aliases.json").read_text(encoding="utf-8"))
         self.assertEqual(_search.check_aliases(dataset, aliases), [])
 
+    def test_prefixed_kana_and_romaji_keys_add_no_ties(self):
+        # A prefecture-prefixed kana or romaji key must not equal another municipality's
+        # unprefixed key, or a query with the prefecture would tie with an unrelated place.
+        entries = machi_regions._municipality_entries
+        owners = {}
+        for entry in entries:
+            for key in entry.kana + entry.romaji:
+                owners.setdefault(key, set()).add(entry.code)
+        for entry in entries:
+            for key, _ in entry.prefixed_kana + entry.prefixed_romaji:
+                self.assertEqual(owners.get(key, set()) - {entry.code}, set(), key)
+
     def test_alias_checks_report_new_collisions(self):
         root = Path(__file__).resolve().parents[2]
         dataset = json.loads((root / "data" / "regions.json").read_text(encoding="utf-8"))

@@ -84,7 +84,7 @@ export function createMcpServer(api: Api = defaultApi): McpServer {
 
   server.registerTool("search_municipalities", {
     title: "市区町村を名前で検索 / Search municipalities",
-    description: "Search Japanese municipalities (cities, towns, villages, and wards) by name, kana, or romaji. Accepts values such as \"紫波町\", \"岩手県紫波町\", \"しわちょう\", or \"Shiwa-cho\", and variants such as \"粕屋郡\". Several municipalities can share a name. Only use the first item as a unique answer when topMatchType is exact and topMatchCount is 1.",
+    description: "Search Japanese municipalities (cities, towns, villages, and wards) by name, kana, or romaji. Accepts values such as \"紫波町\", \"岩手県紫波町\", \"しわちょう\", \"Shiwa-cho\", or \"Iwate-ken Shiwa-cho\", and variants such as \"粕屋郡\". A romaji prefecture needs its suffix (-ken, -to, -fu), as in \"Tokyo-to Fuchu-shi\". Several municipalities can share a name. Only use the first item as a unique answer when topMatchType is exact and topMatchCount is 1.",
     inputSchema: z.strictObject({
       query: query.describe("Name, kana, or romaji; 1 to 100 characters."),
       prefectureCode: code2.optional().describe("Optional two-digit prefecture code including a leading zero, for example \"03\"."),

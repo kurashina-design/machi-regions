@@ -69,6 +69,9 @@ class _Entry:
     romaji: tuple[str, ...]
     designated_city: bool = False
     prefecture_code: Optional[str] = None
+    # Kana and romaji keys that start with the prefecture, each paired with that prefix.
+    prefixed_kana: tuple[tuple[str, str], ...] = ()
+    prefixed_romaji: tuple[tuple[str, str], ...] = ()
 
 
 def _name_key(text: str, official: bool, characters: Mapping[str, str],
@@ -118,14 +121,25 @@ def municipality_name_texts(
     return texts
 
 
+# Romaji suffix of a prefecture, chosen by the last character of its name. 北海道 has none.
+_PREFECTURE_SUFFIXES = {"県": "ken", "都": "to", "府": "fu"}
+
+
+def prefecture_prefixes(prefecture: Mapping[str, Any]) -> tuple[str, str]:
+    """Return the normalized kana and romaji prefixes, such as イワテケン and iwateken."""
+    suffix = _PREFECTURE_SUFFIXES.get(prefecture["name"][-1], "")
+    return base_form(prefecture["nameKana"]), romaji_form(base_form(prefecture["nameRomaji"] + suffix))
+
+
 def municipality_entry(
     record: Mapping[str, Any],
     item: Any,
-    prefecture_name: str,
+    prefecture: Mapping[str, Any],
     municipality_aliases: Mapping[str, Sequence[str]],
     county_aliases: Mapping[tuple[str, str], Sequence[str]],
     characters: Mapping[str, str],
 ) -> _Entry:
+    prefecture_name = prefecture["name"]
     names: list[_NameKey] = []
     for text, official in municipality_name_texts(record, municipality_aliases, county_aliases):
         names.append(_name_key(text, official, characters))
@@ -138,14 +152,19 @@ def municipality_entry(
     if record["ward"]:
         kana.append(record["wardKana"])
         romaji.append(record["wardRomaji"])
+    kana_keys = _unique(base_form(text) for text in kana)
+    romaji_keys = _unique(romaji_form(base_form(text)) for text in romaji)
+    kana_prefix, romaji_prefix = prefecture_prefixes(prefecture)
     return _Entry(
         code=record["code"],
         item=item,
         names=tuple(names),
-        kana=_unique(base_form(text) for text in kana),
-        romaji=_unique(romaji_form(base_form(text)) for text in romaji),
+        kana=kana_keys,
+        romaji=romaji_keys,
         designated_city=record["municipalityType"] == "designated_city",
         prefecture_code=record["prefectureCode"],
+        prefixed_kana=tuple((kana_prefix + key, kana_prefix) for key in kana_keys),
+        prefixed_romaji=tuple((romaji_prefix + key, romaji_prefix) for key in romaji_keys),
     )
 
 
@@ -198,6 +217,10 @@ def rank(entry: _Entry, forms: tuple[str, str, str]) -> Optional[tuple[int, int]
     if romaji:
         for text in entry.romaji:
             consider(_match(romaji, text), BASIC)
+    for key, prefix in entry.prefixed_kana:
+        consider(_match_name(basic, key, prefix), BASIC)
+    for key, prefix in entry.prefixed_romaji:
+        consider(_match_name(romaji, key, prefix), BASIC)
     return best
 
 
