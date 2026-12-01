@@ -22,7 +22,7 @@ Node.js版・Python版と同じ[共通テストケース](../tests/api-cases.jso
 </dependency>
 ```
 
-Maven Central では `jp.kurashina:machi-regions` として公開する予定です。`0.0.0` は開発版の番号で、正式な版は未決です。Javaのパッケージ名とモジュール名（`Automatic-Module-Name`）は `jp.kurashina.machiregions` です。
+Maven Central では `jp.kurashina:machi-regions` として公開する予定です。`0.0.0` は開発版の番号で、最初の版は `1.0.0` です。Javaのパッケージ名とモジュール名（`Automatic-Module-Name`）は `jp.kurashina.machiregions` です。
 
 2026年11月18日にJDK 21で `mvn verify` を実行し、共通14ケースを含む16テストが通過しました。生成したJARの `regions.json` が共通データと一致し、JARと実行時依存関係を使って別ディレクトリからAPIを呼び出せることも確認しました。Java 8実行時の検証手順は [Package CI](../.github/workflows/ci.yml) にあります。
 
