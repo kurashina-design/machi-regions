@@ -24,7 +24,7 @@
   },
   "files": ["dist", "README.md", "LICENSE", "LICENSING.md", "NOTICE"],
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "prebuild": "node scripts/stage-documents.cjs",

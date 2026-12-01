@@ -9,7 +9,7 @@ description = "Offline prefecture and municipality data for Japan"
 readme = "README.md"
 license = "Apache-2.0 AND LicenseRef-PDL-1.0"
 license-files = ["LICENSE", "LICENSING.md", "NOTICE"]
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 authors = [{ name = "Tomohiro Kaneda (Kurashina Design)", email = "oss@kurashina.jp" }]
 keywords = ["japan", "prefecture", "municipality", "region", "address", "abr"]
 classifiers = [

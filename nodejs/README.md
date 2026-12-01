@@ -12,7 +12,7 @@
 npm install @kurashina-design/machi-regions
 ```
 
-CIで検証している環境は Node.js 24 です。TypeScriptの型定義を同梱しています。
+Node.js 22 以降で動きます（`engines`）。CIでは Node.js 22 と 24 で検証しています。TypeScriptの型定義を同梱しています。
 
 ## 使い方
 

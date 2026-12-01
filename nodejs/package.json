@@ -36,6 +36,9 @@
     "LICENSING.md",
     "NOTICE"
   ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "prebuild": "node scripts/stage-data.cjs",
     "build": "tsc -p tsconfig.json",

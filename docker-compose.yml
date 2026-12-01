@@ -1,12 +1,12 @@
-# CIのPython 3.9ジョブを、push する前に手元で再現する。
+# CIのPython 3.11ジョブを、push する前に手元で再現する。
 #
-#   docker compose run --rm python39
+#   docker compose run --rm python311
 #
 # リポジトリは読み取り専用でマウントし、コンテナ内の作業ディレクトリにコピーしてから
 # scripts/ci/python-package.sh を実行する。手元の作業ツリーにはビルドの成果物を書き込まない。
 services:
-  python39:
-    image: python:3.9-slim-bookworm
+  python311:
+    image: python:3.11-slim-bookworm
     volumes:
       - .:/repository:ro
       - pip-cache:/root/.cache/pip

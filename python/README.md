@@ -12,7 +12,7 @@
 pip install machi-regions
 ```
 
-Python 3.9以降で動きます。wheelには `py.typed` が含まれ、型チェッカーは公開関数の戻り値とキーごとの型を参照できます。
+Python 3.11以降で動きます。wheelには `py.typed` が含まれ、型チェッカーは公開関数の戻り値とキーごとの型を参照できます。
 
 ## 使い方
 

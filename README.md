@@ -126,17 +126,17 @@ npm run preview   # 書き出したサイトを http://localhost:4710 で確認
 
 | ジョブ | 配布物の検証 |
 | --- | --- |
-| Node.js 24 | npmパッケージを一時ディレクトリにインストールして共通APIテストを実行 |
-| MCP (Node.js 24) | 本体とMCPのnpmパッケージを空の利用側ディレクトリに入れ、旧版・2026-07-28版のstdio接続を実行 |
-| Python 3.9 | wheelを新しい仮想環境にインストールして共通APIテストを実行 |
+| Node.js 22・24 | npmパッケージを一時ディレクトリにインストールして共通APIテストとESMのimportを実行 |
+| MCP (Node.js 22・24) | 本体とMCPのnpmパッケージを空の利用側ディレクトリに入れ、旧版・2026-07-28版のstdio接続を実行 |
+| Python 3.11 | sdistからwheelを作り、新しい仮想環境にインストールして共通APIテストと `mypy --strict` を実行 |
 | Java | JDK 17でビルドし、Java 8で共通APIテストと配布JARの動作確認を実行 |
 
 各ジョブは配布物に含まれる地域データを共通JSONと照合します。
 
-PythonのジョブはDockerで手元でも再現できます。CIと同じ [scripts/ci/python-package.sh](scripts/ci/python-package.sh) をPython 3.9のコンテナで実行し、手元の作業ツリーには書き込みません。
+PythonのジョブはDockerで手元でも再現できます。CIと同じ [scripts/ci/python-package.sh](scripts/ci/python-package.sh) をPython 3.11のコンテナで実行し、手元の作業ツリーには書き込みません。
 
 ```sh
-docker compose run --rm python39
+docker compose run --rm python311
 ```成功したジョブの配布物は、Actionsの実行結果から7日間ダウンロードできます。
 
 Node.js版の依存関係とPython版をインストールした後、リポジトリルートから実行します。3言語で同じ [APIテストケース](tests/api-cases.json) を使います。
@@ -158,7 +158,7 @@ Copyright 2026 Tomohiro Kaneda (Kurashina Design)
 
 ## 再生成
 
-Python 3.9以降の標準ライブラリで生成できます。各 `--*-last-modified` はZIP配布時の HTTP `Last-Modified` に基づく日付で、公開APIの `source.lastModified` になります。`--as-of` はCSV内の施行日・廃止日でどの日に有効な行を抽出するかの基準日で、公開APIの `asOf` になります。
+Python 3.11以降の標準ライブラリで生成できます。各 `--*-last-modified` はZIP配布時の HTTP `Last-Modified` に基づく日付で、公開APIの `source.lastModified` になります。`--as-of` はCSV内の施行日・廃止日でどの日に有効な行を抽出するかの基準日で、公開APIの `asOf` になります。
 
 `asOf` には、次の2つを確かめた日を指定します。確かめずに日付だけを進めると、その日までのデータを保証したように見えるので、必ず両方を行います。
 
