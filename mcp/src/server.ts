@@ -15,10 +15,11 @@ export const VERSION: string = (createRequire(import.meta.url)("../package.json"
 export const ATTRIBUTION = "出典: デジタル庁「アドレス・ベース・レジストリ」（Kurashina Design が machi-regions で加工）";
 export const INTERNAL_ERROR = "Internal error in machi-regions-mcp. Please report it with the tool name and arguments.";
 
-const instructions = `Use search_municipalities when starting from a Japanese place name. Only treat the first search result as a unique answer when topMatchType is "exact" and topMatchCount is 1; otherwise ask the user or narrow the search with prefectureCode. Codes are strings with leading zeros. If a search has no matches, try a prefecture or county prefix, kana, or another spelling. When using the data in an answer, consider its asOf date and include the supplied attribution.`;
+const instructions = `Use search_municipalities when starting from a Japanese place name. Only treat the first search result as a unique answer when topMatchType is "exact" and topMatchCount is 1; otherwise ask the user or narrow the search with prefectureCode. Codes are strings with leading zeros. If a search has no matches, try a prefecture or county prefix, kana, or another spelling. When using the data in an answer, include the supplied attribution. asOf is the date the bundled data was checked against the latest Address Base Registry and the official code list of Japan's Ministry of Internal Affairs and Communications; source.lastModified is the date of the original file.`;
 
 const sourceSchema = z.strictObject({
   publisher: z.string(), dataset: z.string(), url: z.string(), license: z.string(), processedBy: z.string(),
+  lastModified: z.string(),
 });
 const prefectureSchema = z.strictObject({
   code: z.string(), name: z.string(), nameKana: z.string(), nameRomaji: z.string(),

@@ -94,6 +94,7 @@ test("returns null lookups with provenance", async () => {
       const value = parsed(await pair.client.callTool({ name, arguments: { code } }));
       assert.equal(value.item, null);
       assert.ok(value.source.publisher);
+      assert.match(value.source.lastModified, /^\d{4}-\d{2}-\d{2}$/);
       assert.match(value.asOf, /^\d{4}-\d{2}-\d{2}$/);
     }
   } finally {

@@ -71,7 +71,7 @@ def _region(record: dict[str, RegionValue]) -> Mapping[str, RegionValue]:
 def _source(record: dict[str, str]) -> DataSource:
     return MappingProxyType({
         _snake_case(key): record[key]
-        for key in ("publisher", "dataset", "url", "license", "processedBy")
+        for key in ("publisher", "dataset", "url", "license", "processedBy", "lastModified")
     })
 
 

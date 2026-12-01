@@ -158,7 +158,14 @@ Copyright 2026 Tomohiro Kaneda (Kurashina Design)
 
 ## 再生成
 
-Python 3.9以降の標準ライブラリで生成できます。各 `--*-last-modified` はZIP配布時の HTTP `Last-Modified` に基づく日付です。 `--as-of` はCSV内の施行日・廃止日による抽出の基準日です。別の配布版を使用する場合は、配布元の更新日と使用する基準日を指定してください。
+Python 3.9以降の標準ライブラリで生成できます。各 `--*-last-modified` はZIP配布時の HTTP `Last-Modified` に基づく日付で、公開APIの `source.lastModified` になります。`--as-of` はCSV内の施行日・廃止日でどの日に有効な行を抽出するかの基準日で、公開APIの `asOf` になります。
+
+`asOf` には、次の2つを確かめた日を指定します。確かめずに日付だけを進めると、その日までのデータを保証したように見えるので、必ず両方を行います。
+
+1. ABRの4つの配布ファイルが最新であること。HTTP `Last-Modified` を確かめ、展開後のCSVの SHA-256 を `data/regions.json` の `sources` の `csvSha256` と比べます。変わっていれば、新しい日付で生成し直し、差分を確かめます。
+2. 生成したデータのコードと名前が、総務省「[都道府県コード及び市区町村コード](https://www.soumu.go.jp/denshijiti/code.html)」のExcelファイルと一致すること。`scripts/check_mic_codes.py` で確かめます。総務省の表記が登録済みの表記揺れ（梼原町など）と一致する名前は、違いとして扱いません。
+
+ABRや総務省の一覧に、まだ反映されていない変更までは保証できません。`asOf` は「同梱したABRの施行日・廃止日に基づき、この日に有効な行を抽出した日」です。
 
 ```sh
 curl -fL https://data.address-br.digital.go.jp/mt_pref/mt_pref_all.csv.zip -o /tmp/mt_pref_all.csv.zip
@@ -175,8 +182,11 @@ python3 scripts/generate_regions.py \
   --city-pos /tmp/mt_city_pos_all.csv.zip \
   --pref-pos-last-modified 2024-03-12 \
   --city-pos-last-modified 2024-03-14 \
-  --as-of 2024-03-12 \
+  --as-of 2026-12-02 \
   --output data/regions.json
+
+curl -fL https://www.soumu.go.jp/main_content/000925835.xlsx -o /tmp/mic-codes.xlsx  # 総務省のページから最新のExcelファイルのURLを確かめる
+python3 scripts/check_mic_codes.py /tmp/mic-codes.xlsx
 ```
 
 同じ入力CSVと日付からは同じJSONが生成されます。配布URLの内容が更新された場合は、`csvSha256` で元データの変更を確認できます。

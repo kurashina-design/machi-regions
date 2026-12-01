@@ -62,12 +62,17 @@ export interface DataSource {
   readonly url: string;
   readonly license: string;
   readonly processedBy: string;
+  /** 元の配布ファイルの更新日（YYYY-MM-DD）。配布元の HTTP Last-Modified から取った日付。 */
+  readonly lastModified: string;
 }
 
 export interface RegionList<Item> {
   readonly items: readonly Item[];
   readonly source: DataSource;
-  /** 施行日・廃止日による抽出の基準日（YYYY-MM-DD）。 */
+  /**
+   * この日に有効な都道府県・市区町村を表す基準日（YYYY-MM-DD）。同梱したABRの施行日・廃止日で抽出し、
+   * ABRの最新版と総務省のコード一覧で確かめた日。元ファイルの更新日は source.lastModified。
+   */
   readonly asOf: string;
 }
 
@@ -75,14 +80,20 @@ export interface PrefectureWithMunicipalities extends Prefecture {
   readonly municipalities: readonly MunicipalityOption[];
   /** 市区町村・行政区一覧の出典。 */
   readonly source: DataSource;
-  /** 施行日・廃止日による抽出の基準日（YYYY-MM-DD）。 */
+  /**
+   * この日に有効な都道府県・市区町村を表す基準日（YYYY-MM-DD）。同梱したABRの施行日・廃止日で抽出し、
+   * ABRの最新版と総務省のコード一覧で確かめた日。元ファイルの更新日は source.lastModified。
+   */
   readonly asOf: string;
 }
 
 export interface RegionLookup<Item> {
   readonly item: Item;
   readonly source: DataSource;
-  /** 施行日・廃止日による抽出の基準日（YYYY-MM-DD）。 */
+  /**
+   * この日に有効な都道府県・市区町村を表す基準日（YYYY-MM-DD）。同梱したABRの施行日・廃止日で抽出し、
+   * ABRの最新版と総務省のコード一覧で確かめた日。元ファイルの更新日は source.lastModified。
+   */
   readonly asOf: string;
 }
 
@@ -90,7 +101,10 @@ export interface PrefectureCodeIndex {
   /** 2桁コードをキーにした読み取り専用の辞書。列挙順は保証しない。 */
   readonly byCode: Readonly<Partial<Record<string, Prefecture>>>;
   readonly source: DataSource;
-  /** 施行日・廃止日による抽出の基準日（YYYY-MM-DD）。 */
+  /**
+   * この日に有効な都道府県・市区町村を表す基準日（YYYY-MM-DD）。同梱したABRの施行日・廃止日で抽出し、
+   * ABRの最新版と総務省のコード一覧で確かめた日。元ファイルの更新日は source.lastModified。
+   */
   readonly asOf: string;
 }
 
@@ -112,7 +126,10 @@ export interface RegionSearchResult<Item> {
   /** 先頭の項目と同じ順位の件数。1なら先頭は唯一の最良の候補。該当なしなら0。 */
   readonly topMatchCount: number;
   readonly source: DataSource;
-  /** 施行日・廃止日による抽出の基準日（YYYY-MM-DD）。 */
+  /**
+   * この日に有効な都道府県・市区町村を表す基準日（YYYY-MM-DD）。同梱したABRの施行日・廃止日で抽出し、
+   * ABRの最新版と総務省のコード一覧で確かめた日。元ファイルの更新日は source.lastModified。
+   */
   readonly asOf: string;
 }
 

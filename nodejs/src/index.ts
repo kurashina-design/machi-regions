@@ -40,8 +40,8 @@ export type {
 const dataset: RegionsDataset = data;
 const { asOf } = dataset;
 
-function publicSource({ publisher, dataset, url, license, processedBy }: DataSource) {
-  return Object.freeze({ publisher, dataset, url, license, processedBy });
+function publicSource({ publisher, dataset, url, license, processedBy, lastModified }: DataSource) {
+  return Object.freeze({ publisher, dataset, url, license, processedBy, lastModified });
 }
 
 const prefectureSource = publicSource(dataset.sources.prefectures);

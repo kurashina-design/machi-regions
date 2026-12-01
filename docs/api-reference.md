@@ -87,7 +87,11 @@ Node.js・Python・Javaは同じ地域データをパッケージに同梱しま
 
 ## 出典と基準日
 
-該当するレスポンスには、出典の `source` と抽出基準日の `asOf`（Pythonでは `as_of`、形式は `YYYY-MM-DD`）が付きます。一括取得の出典は市区町村一覧のものです。出典のフィールドは `publisher`（提供者）、`dataset`（データセット名）、`url`（配布元）、`license`（利用条件）、`processedBy` / `processed_by`（加工主体）です。代表点の出典は [共通データ](../data/regions.json) の `sources` に記録しています。
+該当するレスポンスには、出典の `source` と基準日の `asOf`（Pythonでは `as_of`、形式は `YYYY-MM-DD`）が付きます。一括取得の出典は市区町村一覧のものです。
+
+`asOf` は、同梱したABRの施行日・廃止日に基づき、この日に有効な都道府県・市区町村を抽出した基準日です。ABRの配布ファイルが最新であることと、総務省の「都道府県コード及び市区町村コード」とコード・名前が一致することを確かめた日を使います。ABRと総務省の一覧のどちらにも反映されていない変更までは保証しません。
+
+出典のフィールドは `publisher`（提供者）、`dataset`（データセット名）、`url`（配布元）、`license`（利用条件）、`processedBy` / `processed_by`（加工主体）、`lastModified` / `last_modified`（元の配布ファイルの更新日。配布元の HTTP `Last-Modified` から取った `YYYY-MM-DD`）です。都道府県の結果は都道府県マスター、市区町村の結果は市区町村マスターの日付です。代表点の出典は [共通データ](../data/regions.json) の `sources` に記録しています。
 
 ## JSONへの変換
 

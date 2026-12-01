@@ -4,12 +4,12 @@ description: "Show where the data comes from and how fresh it is, as the data li
 demo: attribution
 category: data
 order: 4
-uses: [source, asOf]
+uses: [source, lastModified, asOf]
 ---
 
 ## How it works
 
-Every response includes `source` (publisher, dataset, URL, license, processor) and `asOf`, the date the data was extracted. The bundled data is under the Public Data License (Version 1.0), which asks you to:
+Every response includes `source` (publisher, dataset, URL, license, processor, and `lastModified`, the date of the original file) and `asOf`, the date the regions are valid for. `asOf` is the day the bundled data was checked against the latest Address Base Registry and the official code list of the Ministry of Internal Affairs and Communications. The bundled data is under the Public Data License (Version 1.0), which asks you to:
 
 - credit the source, and
 - say that the data was processed.

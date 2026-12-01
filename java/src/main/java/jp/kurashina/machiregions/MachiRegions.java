@@ -791,6 +791,7 @@ public final class MachiRegions {
         private final String url;
         private final String license;
         private final String processedBy;
+        private final String lastModified;
 
         @JsonCreator
         public DataSource(
@@ -798,12 +799,14 @@ public final class MachiRegions {
                 @JsonProperty("dataset") String dataset,
                 @JsonProperty("url") String url,
                 @JsonProperty("license") String license,
-                @JsonProperty("processedBy") String processedBy) {
+                @JsonProperty("processedBy") String processedBy,
+                @JsonProperty("lastModified") String lastModified) {
             this.publisher = publisher;
             this.dataset = dataset;
             this.url = url;
             this.license = license;
             this.processedBy = processedBy;
+            this.lastModified = lastModified;
         }
 
         @JsonProperty("publisher")
@@ -831,6 +834,16 @@ public final class MachiRegions {
             return processedBy;
         }
 
+        /**
+         * Returns the date the source file was last modified, taken from its HTTP Last-Modified.
+         *
+         * @return an ISO date (YYYY-MM-DD)
+         */
+        @JsonProperty("lastModified")
+        public String lastModified() {
+            return lastModified;
+        }
+
         @Override
         public boolean equals(Object other) {
             if (this == other) {
@@ -844,12 +857,13 @@ public final class MachiRegions {
                 && Objects.equals(dataset, value.dataset)
                 && Objects.equals(url, value.url)
                 && Objects.equals(license, value.license)
-                && Objects.equals(processedBy, value.processedBy);
+                && Objects.equals(processedBy, value.processedBy)
+                && Objects.equals(lastModified, value.lastModified);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(publisher, dataset, url, license, processedBy);
+            return Objects.hash(publisher, dataset, url, license, processedBy, lastModified);
         }
 
         @Override
@@ -860,6 +874,7 @@ public final class MachiRegions {
                     .add("url=" + url)
                     .add("license=" + license)
                     .add("processedBy=" + processedBy)
+                    .add("lastModified=" + lastModified)
                     .toString();
         }
     }

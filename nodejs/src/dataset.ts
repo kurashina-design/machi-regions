@@ -4,8 +4,6 @@ import type { DataSource, Municipality, Prefecture } from "./types";
 interface DatasetSource extends DataSource {
   readonly downloadUrl: string;
   readonly termsUrl: string;
-  /** 配布ファイルの更新日（YYYY-MM-DD）。 */
-  readonly lastModified: string;
   /** 展開後のCSVのSHA-256（16進数）。 */
   readonly csvSha256: string;
 }
