@@ -177,6 +177,38 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  site-examples:
+    # The per-language examples on the website, on the oldest supported version of each language.
+    name: Website examples on Node.js 22, Python 3.11 and Java 8
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            17
+      - name: Build the Node.js and Java packages
+        run: |
+          (cd nodejs && npm ci && npm run build)
+          mvn -B -ntp -f java/pom.xml -DskipTests package
+          mvn -B -ntp -f java/pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies \
+            -DincludeScope=runtime -DoutputDirectory="$RUNNER_TEMP/java-runtime"
+      - name: Run the examples and compare their output and the pages
+        run: |
+          jar=$(ls java/target/machi-regions-*.jar | grep -v -e '-sources\.jar$' -e '-javadoc\.jar$')
+          python3 scripts/site_snippets.py check --java "$JAVA_HOME_8_X64/bin/java" \
+            --java-classpath "$jar:$RUNNER_TEMP/java-runtime/*"
+
   site:
     # The Pages workflow is skipped while the repository is private, so build the site here too.
     name: Website build

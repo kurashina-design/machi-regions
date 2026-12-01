@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { getMunicipality, listMunicipalities, listPrefectures } from "@kurashina-design/machi-regions";
+import { listMunicipalities, listPrefectures } from "@kurashina-design/machi-regions";
 
 const prefectureCode = ref("03");
 const prefectureItems = listPrefectures().items.map((p) => ({ label: p.name, value: p.code }));
@@ -10,7 +10,7 @@ const quote = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}"`
 const list = computed(() => listMunicipalities(prefectureCode.value));
 const csv = computed(() => [
   columns.join(","),
-  ...list.value.items.map((m) => columns.map((column) => quote(getMunicipality(m.code)?.item[column])).join(",")),
+  ...list.value.items.map((m) => columns.map((column) => quote(m[column])).join(",")),
   // Keep the credit the data license asks for together with the data.
   `# Source: Digital Agency, Address Base Registry (processed by Kurashina Design with machi-regions), as of ${list.value.asOf}`,
 ].join("\r\n"));

@@ -120,6 +120,14 @@ npm run preview   # 書き出したサイトを http://localhost:4710 で確認
 
 使用例を追加するときは、`site/app/examples/` に Vue の単一ファイルコンポーネントを置き、`site/content/en/examples/` と `site/content/ja/examples/` に同じ名前の Markdown を書きます。ページには、そのファイルがそのままソースとして表示されます。
 
+使用例の最後の節「各言語で」は、`site/snippets/` の Node.js・Python・Java のコードと、3言語がそろって出すべき出力（`.out`）から作ります。コードを変えたら次のようにページを更新します。CI は同じ確認（`check`）を Node.js 22・Python 3.11・Java 8 で行い、3言語の出力が一致しない、またはページが古いと失敗します。
+
+```bash
+(cd nodejs && npm run build)
+mvn -q -f java/pom.xml -DskipTests package dependency:copy-dependencies -DincludeScope=runtime
+python3 scripts/site_snippets.py write --java-classpath "java/target/machi-regions-0.0.0.jar:java/target/dependency/*"
+```
+
 ## バージョン
 
 Node.js・Python・Javaの3つのパッケージとMCPサーバーは、同じバージョン番号で公開します。番号は [Semantic Versioning](https://semver.org/lang/ja/) に従います。
