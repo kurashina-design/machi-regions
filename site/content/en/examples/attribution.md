@@ -25,7 +25,7 @@ import { listMunicipalities } from "@kurashina-design/machi-regions";
 
 // Every response carries the source and the date the data is valid for.
 const { source, asOf } = listMunicipalities("03");
-console.log(`出典: ${source.publisher}「${source.dataset}」（${source.lastModified}更新）を Kurashina Design が machi-regions で加工`);
+console.log(`出典: ${source.publisher}「${source.dataset}」（${source.lastModified}更新）を ${source.processedBy} が machi-regions で加工`);
 console.log(`as of ${asOf}, ${source.license}, ${source.url}`);
 ```
 
@@ -35,7 +35,7 @@ from machi_regions import list_municipalities
 # Every response carries the source and the date the data is valid for.
 result = list_municipalities("03")
 source = result["source"]
-print(f"出典: {source['publisher']}「{source['dataset']}」（{source['last_modified']}更新）を Kurashina Design が machi-regions で加工")
+print(f"出典: {source['publisher']}「{source['dataset']}」（{source['last_modified']}更新）を {source['processed_by']} が machi-regions で加工")
 print(f"as of {result['as_of']}, {source['license']}, {source['url']}")
 ```
 
@@ -49,7 +49,7 @@ import jp.kurashina.machiregions.MachiRegions.RegionList;
 RegionList<MunicipalityOption> result = MachiRegions.listMunicipalities("03");
 DataSource source = result.source();
 System.out.println("出典: " + source.publisher() + "「" + source.dataset() + "」（" + source.lastModified()
-    + "更新）を Kurashina Design が machi-regions で加工");
+    + "更新）を " + source.processedBy() + " が machi-regions で加工");
 System.out.println("as of " + result.asOf() + ", " + source.license() + ", " + source.url());
 ```
 

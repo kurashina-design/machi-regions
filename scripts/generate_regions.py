@@ -35,7 +35,7 @@ def read_master(path, kind, dataset, last_modified, required):
         "downloadUrl": f"https://data.address-br.digital.go.jp/mt_{kind}/{filename}.zip",
         "license": "PDL-1.0",
         "termsUrl": TERMS,
-        "processedBy": "kurashina-design",
+        "processedBy": "Kurashina Design",
         "lastModified": last_modified.isoformat(),
         "csvSha256": hashlib.sha256(content).hexdigest(),
     }

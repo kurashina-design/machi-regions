@@ -8,7 +8,7 @@
       "downloadUrl": "https://data.address-br.digital.go.jp/mt_pref/mt_pref_all.csv.zip",
       "license": "PDL-1.0",
       "termsUrl": "https://www.digital.go.jp/policies/base_registry_address_tos",
-      "processedBy": "kurashina-design",
+      "processedBy": "Kurashina Design",
       "lastModified": "2024-03-12",
       "csvSha256": "9f1f7a95e17b2e44e1f44f1d8964565d127f86a6b9c43c735c1c3da955136ba0"
     },
@@ -19,7 +19,7 @@
       "downloadUrl": "https://data.address-br.digital.go.jp/mt_city/mt_city_all.csv.zip",
       "license": "PDL-1.0",
       "termsUrl": "https://www.digital.go.jp/policies/base_registry_address_tos",
-      "processedBy": "kurashina-design",
+      "processedBy": "Kurashina Design",
       "lastModified": "2024-03-12",
       "csvSha256": "11044adabc1ab940f48fcdc688864c340ac057e36fd9468e85d791807e8dc4be"
     },
@@ -30,7 +30,7 @@
       "downloadUrl": "https://data.address-br.digital.go.jp/mt_pref_pos/mt_pref_pos_all.csv.zip",
       "license": "PDL-1.0",
       "termsUrl": "https://www.digital.go.jp/policies/base_registry_address_tos",
-      "processedBy": "kurashina-design",
+      "processedBy": "Kurashina Design",
       "lastModified": "2024-03-12",
       "csvSha256": "50b36b01d523100ace09f31c2600b64716afeb9d1cb3d996ff9dac81d880cfc7",
       "crs": "EPSG:6668"
@@ -42,7 +42,7 @@
       "downloadUrl": "https://data.address-br.digital.go.jp/mt_city_pos/mt_city_pos_all.csv.zip",
       "license": "PDL-1.0",
       "termsUrl": "https://www.digital.go.jp/policies/base_registry_address_tos",
-      "processedBy": "kurashina-design",
+      "processedBy": "Kurashina Design",
       "lastModified": "2024-03-14",
       "csvSha256": "0e8d4d8292e44d8a86e1609e404c95cca522fe3426440518a580c542f48d5ad5",
       "crs": "EPSG:6668"

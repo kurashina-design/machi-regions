@@ -7,7 +7,7 @@ const result = getMunicipality("03201")!;
 const { source, asOf } = result;
 
 // The Public Data License (PDL 1.0) asks you to credit the source and say that the data was processed.
-const credit = `出典: ${source.publisher}「${source.dataset}」（${source.lastModified}更新）を Kurashina Design が machi-regions で加工`;
+const credit = `出典: ${source.publisher}「${source.dataset}」（${source.lastModified}更新）を ${source.processedBy} が machi-regions で加工`;
 
 // Site helper: shows these values live next to the demo.
 useDemoState({ source, asOf });
