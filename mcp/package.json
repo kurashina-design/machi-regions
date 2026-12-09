@@ -1,7 +1,7 @@
 {
   "name": "@kurashina-design/machi-regions-mcp",
   "version": "0.0.0",
-  "description": "Offline MCP server for Japanese prefecture and municipality data",
+  "description": "Offline MCP server for Japanese prefecture and municipality data / 日本の都道府県・市区町村のデータを返すローカルの MCP サーバー",
   "author": {
     "name": "Tomohiro Kaneda (Kurashina Design)",
     "email": "oss@kurashina.jp"

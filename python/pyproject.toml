@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "machi-regions"
 version = "0.0.0"
-description = "Offline prefecture and municipality data for Japan"
+description = "Offline data and name search for Japanese prefectures and municipalities, for Java, Node.js, and Python, built from the Digital Agency's Address Base Registry / デジタル庁のアドレス・ベース・レジストリによる、日本の都道府県・市区町村のオフラインデータと名前検索ライブラリ（Java・Node.js・Python）"
 readme = "README.md"
 license = "Apache-2.0 AND LicenseRef-PDL-1.0"
 license-files = ["LICENSE", "LICENSING.md", "NOTICE"]
