@@ -24,11 +24,13 @@ Node.js版・Python版と同じ[共通テストケース](../tests/api-cases.jso
 
 Maven Central では `jp.kurashina:machi-regions` として公開する予定です。`0.0.0` は開発版の番号で、最初の版は `1.0.0` です。Javaのパッケージ名とモジュール名（`Automatic-Module-Name`）は `jp.kurashina.machiregions` です。
 
-2026年11月18日にJDK 21で `mvn verify` を実行し、共通14ケースを含む16テストが通過しました。生成したJARの `regions.json` が共通データと一致し、JARと実行時依存関係を使って別ディレクトリからAPIを呼び出せることも確認しました。Java 8実行時の検証手順は [Package CI](../.github/workflows/ci.yml) にあります。
+`mvn verify` は、本体のJARのほかにソースJARとJavadoc JARも生成します。3つのJARには `META-INF/` に `LICENSE`、`LICENSING.md`、`NOTICE` が入ります。[Package CI](../.github/workflows/ci.yml) は共通テストをJava 8で実行し、生成したJARの同梱データが共通データと一致すること、JARと実行時の依存関係だけを使って別のディレクトリからJava 8でAPIを呼び出せることを確かめます。
 
 ## API
 
 `municipalityType()` は `MachiRegions.MunicipalityType` を返します。たとえば札幌市中央区は `DESIGNATED_CITY_WARD` で、JacksonでJSONにすると `"municipalityType": "designated_city_ward"` になります。
+
+結果の型（`Prefecture`、`Municipality`、`RegionList` など）は読み取り専用で、このライブラリのメソッドだけが作ります。公開のコンストラクタはありません。
 
 市区町村の一覧と逆引きでは、`county()` と `town()` で郡名と町・村の名前を取得できます。カナとローマ字は `countyKana()`、`countyRomaji()`、`townKana()`、`townRomaji()` です。該当しない場合は `null` です。
 

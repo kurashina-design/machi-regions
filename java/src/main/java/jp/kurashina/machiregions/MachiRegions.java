@@ -142,16 +142,8 @@ public final class MachiRegions {
         private final Double latitude;
         private final Double longitude;
 
-        public Prefecture(
-                String code,
-                String name,
-                String nameKana,
-                String nameRomaji) {
-            this(code, name, nameKana, nameRomaji, null, null);
-        }
-
         @JsonCreator
-        public Prefecture(
+        private Prefecture(
                 @JsonProperty("code") String code,
                 @JsonProperty("name") String name,
                 @JsonProperty("nameKana") String nameKana,
@@ -367,45 +359,20 @@ public final class MachiRegions {
         private final String townKana;
         private final String townRomaji;
 
-        public MunicipalityOption(
-                String code,
-                String name,
-                String nameKana,
-                String nameRomaji) {
-            this(code, name, nameKana, nameRomaji, null, null);
-        }
-
-        public MunicipalityOption(
-                String code,
-                String name,
-                String nameKana,
-                String nameRomaji,
-                Double latitude,
-                Double longitude) {
-            this(code, name, nameKana, nameRomaji, latitude, longitude, null);
-        }
-
         private MunicipalityOption(Municipality item) {
-            this(item.code(), item.name(), item.nameKana(), item.nameRomaji(),
-                    item.latitude(), item.longitude(), item);
-        }
-
-        private MunicipalityOption(
-                String code, String name, String nameKana, String nameRomaji,
-                Double latitude, Double longitude, Municipality item) {
-            this.municipalityType = item == null ? null : item.municipalityType();
-            this.code = code;
-            this.name = name;
-            this.nameKana = nameKana;
-            this.nameRomaji = nameRomaji;
-            this.latitude = latitude;
-            this.longitude = longitude;
-            this.county = item == null ? null : item.county();
-            this.countyKana = item == null ? null : item.countyKana();
-            this.countyRomaji = item == null ? null : item.countyRomaji();
-            this.town = item == null ? null : item.town();
-            this.townKana = item == null ? null : item.townKana();
-            this.townRomaji = item == null ? null : item.townRomaji();
+            this.municipalityType = item.municipalityType();
+            this.code = item.code();
+            this.name = item.name();
+            this.nameKana = item.nameKana();
+            this.nameRomaji = item.nameRomaji();
+            this.latitude = item.latitude();
+            this.longitude = item.longitude();
+            this.county = item.county();
+            this.countyKana = item.countyKana();
+            this.countyRomaji = item.countyRomaji();
+            this.town = item.town();
+            this.townKana = item.townKana();
+            this.townRomaji = item.townRomaji();
         }
 
         @JsonProperty("county")
@@ -543,49 +510,8 @@ public final class MachiRegions {
         private final String wardKana;
         private final String wardRomaji;
 
-        public Municipality(
-                String code,
-                String prefectureCode,
-                String name,
-                String nameKana,
-                String nameRomaji,
-                String county,
-                String countyKana,
-                String countyRomaji,
-                String city,
-                String cityKana,
-                String cityRomaji,
-                String ward,
-                String wardKana,
-                String wardRomaji) {
-            this(code, prefectureCode, name, nameKana, nameRomaji,
-                    county, countyKana, countyRomaji, city, cityKana, cityRomaji, ward, wardKana, wardRomaji, null, null);
-        }
-
-        public Municipality(
-                String code,
-                String prefectureCode,
-                String name,
-                String nameKana,
-                String nameRomaji,
-                String county,
-                String countyKana,
-                String countyRomaji,
-                String city,
-                String cityKana,
-                String cityRomaji,
-                String ward,
-                String wardKana,
-                String wardRomaji,
-                Double latitude,
-                Double longitude) {
-            this(code, prefectureCode, name, nameKana, nameRomaji,
-                    county, countyKana, countyRomaji, city, cityKana, cityRomaji,
-                    ward, wardKana, wardRomaji, latitude, longitude, null);
-        }
-
         @JsonCreator
-        public Municipality(
+        private Municipality(
                 @JsonProperty("code") String code,
                 @JsonProperty("prefectureCode") String prefectureCode,
                 @JsonProperty("name") String name,
@@ -794,7 +720,7 @@ public final class MachiRegions {
         private final String lastModified;
 
         @JsonCreator
-        public DataSource(
+        private DataSource(
                 @JsonProperty("publisher") String publisher,
                 @JsonProperty("dataset") String dataset,
                 @JsonProperty("url") String url,
@@ -885,7 +811,7 @@ public final class MachiRegions {
         private final DataSource source;
         private final String asOf;
 
-        public RegionList(
+        RegionList(
                 List<T> items,
                 DataSource source,
                 String asOf) {
@@ -950,7 +876,7 @@ public final class MachiRegions {
         private final DataSource source;
         private final String asOf;
 
-        public RegionSearchResult(
+        RegionSearchResult(
                 List<T> items,
                 int totalMatches,
                 MatchType topMatchType,
@@ -1039,7 +965,7 @@ public final class MachiRegions {
         private final DataSource source;
         private final String asOf;
 
-        public RegionLookup(
+        RegionLookup(
                 T item,
                 DataSource source,
                 String asOf) {
@@ -1098,7 +1024,7 @@ public final class MachiRegions {
         private final DataSource source;
         private final String asOf;
 
-        public PrefectureCodeIndex(
+        PrefectureCodeIndex(
                 Map<String, Prefecture> byCode,
                 DataSource source,
                 String asOf) {
@@ -1163,18 +1089,7 @@ public final class MachiRegions {
         private final DataSource source;
         private final String asOf;
 
-        public PrefectureWithMunicipalities(
-                String code,
-                String name,
-                String nameKana,
-                String nameRomaji,
-                List<MunicipalityOption> municipalities,
-                DataSource source,
-                String asOf) {
-            this(code, name, nameKana, nameRomaji, municipalities, source, asOf, null, null);
-        }
-
-        public PrefectureWithMunicipalities(
+        PrefectureWithMunicipalities(
                 String code,
                 String name,
                 String nameKana,

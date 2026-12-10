@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.DynamicTest;
@@ -86,6 +88,30 @@ class MachiRegionsTest {
                 return MachiRegions.searchMunicipalities(code, builder.build());
             default:
                 throw new IllegalArgumentException("Unknown API function: " + name);
+        }
+    }
+
+    @Test
+    void valueTypesHaveNoPublicConstructors() {
+        // Values come only from MachiRegions, so no caller can build one that breaks its documented
+        // invariants (for example a municipality without municipalityType). Adding a public way to
+        // build them later is a minor release; removing one would be a major release.
+        Class<?>[] types = {
+            MachiRegions.Prefecture.class,
+            MachiRegions.MunicipalityOption.class,
+            MachiRegions.Municipality.class,
+            MachiRegions.DataSource.class,
+            MachiRegions.RegionList.class,
+            MachiRegions.RegionSearchResult.class,
+            MachiRegions.RegionLookup.class,
+            MachiRegions.PrefectureCodeIndex.class,
+            MachiRegions.PrefectureWithMunicipalities.class,
+        };
+        for (Class<?> type : types) {
+            for (Constructor<?> constructor : type.getDeclaredConstructors()) {
+                assertTrue(!Modifier.isPublic(constructor.getModifiers()) && !Modifier.isProtected(constructor.getModifiers()),
+                        constructor.toString());
+            }
         }
     }
 

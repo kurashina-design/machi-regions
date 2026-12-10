@@ -91,6 +91,30 @@
       <plugin>
         <artifactId>maven-resources-plugin</artifactId>
         <version>3.3.1</version>
+        <executions>
+          <!-- Javadoc JAR にも本体・ソースJARと同じライセンス文書を入れる。javadoc:jar は出力先を作り直すため
+               文書を足せない。prepare-package で javadoc を生成し、ここで文書を足し、maven-jar-plugin で JAR にする。 -->
+          <execution>
+            <id>javadoc-license-files</id>
+            <phase>package</phase>
+            <goals>
+              <goal>copy-resources</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/javadoc/apidocs/META-INF</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>${project.basedir}/..</directory>
+                  <includes>
+                    <include>LICENSE</include>
+                    <include>LICENSING.md</include>
+                    <include>NOTICE</include>
+                  </includes>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
       <plugin>
         <artifactId>maven-compiler-plugin</artifactId>
@@ -107,6 +131,22 @@
             </manifestEntries>
           </archive>
         </configuration>
+        <executions>
+          <execution>
+            <id>javadoc-jar</id>
+            <phase>package</phase>
+            <goals>
+              <goal>jar</goal>
+            </goals>
+            <configuration>
+              <classifier>javadoc</classifier>
+              <classesDirectory>${project.build.directory}/javadoc/apidocs</classesDirectory>
+              <archive>
+                <manifestEntries combine.self="override" />
+              </archive>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
       <plugin>
         <artifactId>maven-surefire-plugin</artifactId>
@@ -138,11 +178,15 @@
         </configuration>
         <executions>
           <execution>
-            <id>attach-javadocs</id>
-            <phase>verify</phase>
+            <id>generate-javadocs</id>
+            <phase>prepare-package</phase>
             <goals>
-              <goal>jar</goal>
+              <goal>javadoc-no-fork</goal>
             </goals>
+            <configuration>
+              <!-- プラグインはこの下の apidocs/ に生成する。 -->
+              <outputDirectory>${project.build.directory}/javadoc</outputDirectory>
+            </configuration>
           </execution>
         </executions>
       </plugin>

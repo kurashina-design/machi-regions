@@ -159,6 +159,15 @@ jobs:
           for classifier in sources javadoc; do
             ls java/target/*-"$classifier".jar >/dev/null
           done
+          # Every JAR published to Maven Central carries the project's license documents.
+          for jar in java/target/*.jar; do
+            for document in LICENSE LICENSING.md NOTICE; do
+              if ! unzip -Z1 "$jar" | grep -Fxq "META-INF/$document"; then
+                echo "$jar lacks META-INF/$document" >&2
+                exit 1
+              fi
+            done
+          done
           python3 scripts/verify_package_data.py "${jars[@]}"
 
           runtime="$RUNNER_TEMP/java-runtime"

@@ -109,4 +109,4 @@ Pythonの `to_json_compatible(result)` は、読み取り専用のマッピン�
 
 - **Node.js** は、npmパッケージに同梱したTypeScriptの宣言ファイルを参照します。公開型はパッケージから `import type` で読み込めます。[公開型の定義](../nodejs/src/types.ts)
 - **Python** は、wheelに同梱した型注釈と `py.typed` を参照します。戻り値の型はパッケージから読み込め、型チェッカーは `item["municipality_type"]` を `MunicipalityType` として扱います。レスポンスの外側は辞書、一覧はタプル、項目とコード辞書は読み取り専用のマッピングです。[公開型の定義](../python/src/machi_regions/_types.py)
-- **Java** は、JARの公開クラス、ジェネリクス、enumを参照します。たとえば逆引きの市区町村は `MachiRegions.RegionLookup<MachiRegions.Municipality>` です。アクセサーの戻り値が `null` になり得る条件は上記のとおりです。[公開APIの定義](../java/src/main/java/jp/kurashina/machiregions/MachiRegions.java)
+- **Java** は、JARの公開クラス、ジェネリクス、enumを参照します。たとえば逆引きの市区町村は `MachiRegions.RegionLookup<MachiRegions.Municipality>` です。アクセサーの戻り値が `null` になり得る条件は上記のとおりです。結果の型は読み取り専用で、公開のコンストラクタはありません。JacksonでJSONにはできますが、JSONから結果の型を作り直すことはAPIとして保証しません。[公開APIの定義](../java/src/main/java/jp/kurashina/machiregions/MachiRegions.java)
