@@ -87,7 +87,10 @@ jobs:
           mkdir -p "$consumer/test"
           cp mcp/test/package-smoke.mjs "$consumer/test/"
           packages=("$RUNNER_TEMP"/npm-packages/*.tgz)
-          npm install --prefix "$consumer" --offline --ignore-scripts --no-audit --no-fund \
+          # Both packages come from the tarballs built above. The lockfile in
+          # mcp/ makes npm fetch tarballs without caching registry metadata,
+          # so the client needs a registry lookup and cannot be offline.
+          npm install --prefix "$consumer" --prefer-offline --ignore-scripts --no-audit --no-fund \
             "${packages[@]}" @modelcontextprotocol/client@2.4.0
           node "$consumer/test/package-smoke.mjs"
           tar -tzf "$RUNNER_TEMP"/npm-packages/kurashina-design-machi-regions-mcp-[0-9]*.tgz \
