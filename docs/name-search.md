@@ -1,105 +1,107 @@
-# 名前検索の照合規則
+# Name search matching rules
 
-`searchPrefectures` と `searchMunicipalities`（Pythonでは `search_prefectures` と `search_municipalities`）が検索語をどう照合し、どう並べるかを定めます。Node.js、Python、Javaの実装はこの規則に従い、同じ検索語に同じ結果を返します。実装を変えるときは、3言語を同時に、この順番どおりに直してください。
+[日本語](name-search.ja.md)
 
-使い方と戻り値は [APIリファレンス](api-reference.md#名前からの検索) にあります。
+These rules define how `searchPrefectures` and `searchMunicipalities` (`search_prefectures` and `search_municipalities` in Python) match a query and order the results. The Node.js, Python and Java implementations follow them and return the same results for the same query. When you change the implementation, change all three languages together, in the order given here.
 
-## 検索キー
+Usage and results are described in the [API reference](api-reference.md#search-by-name).
 
-項目ごとに次の検索キーを作ります。検索語がどれかに一致すれば該当とします。1つの項目が複数のキーに一致したときは、最もよい順位だけを残して1件として返します。
+## Search keys
 
-| キー | 都道府県の例 | 市区町村の例（紫波郡紫波町） | 行政区の例（札幌市中央区） |
+Each item gets the following search keys, and the query matches the item if it matches any of them. When an item matches several keys, only the best rank is kept and the item is returned once.
+
+| Key | Prefecture example | Municipality example (紫波郡紫波町) | Ward example (札幌市中央区) |
 | --- | --- | --- | --- |
-| 表示名 | 岩手県 | 紫波郡紫波町 | 札幌市中央区 |
-| 郡を除いた名前 | — | 紫波町 | — |
-| 区名だけ | — | — | 中央区 |
-| 都道府県名＋上の各キー | — | 岩手県紫波郡紫波町、岩手県紫波町 | 北海道札幌市中央区、北海道中央区 |
-| カナ | イワテケン | シワグンシワチョウ、シワチョウ | サッポロシチュウオウク、チュウオウク |
-| 都道府県のカナ＋上のカナ | — | イワテケンシワグンシワチョウ、イワテケンシワチョウ | ホッカイドウサッポロシチュウオウク、ホッカイドウチュウオウク |
-| ローマ字 | Iwate | Shiwa-gun Shiwa-cho、Shiwa-cho | Sapporo-shi Chuo-ku、Chuo-ku |
-| 都道府県のローマ字（接尾辞付き）＋上のローマ字 | — | Iwate-ken Shiwa-gun Shiwa-cho、Iwate-ken Shiwa-cho | Hokkaido Sapporo-shi Chuo-ku、Hokkaido Chuo-ku |
-| 別名（登録したものだけ） | — | 例: 福岡県の「粕屋郡粕屋町」 | — |
+| Display name | 岩手県 | 紫波郡紫波町 | 札幌市中央区 |
+| Name without the county | — | 紫波町 | — |
+| Ward name alone | — | — | 中央区 |
+| Prefecture name + each key above | — | 岩手県紫波郡紫波町, 岩手県紫波町 | 北海道札幌市中央区, 北海道中央区 |
+| Katakana | イワテケン | シワグンシワチョウ, シワチョウ | サッポロシチュウオウク, チュウオウク |
+| Prefecture katakana + the katakana above | — | イワテケンシワグンシワチョウ, イワテケンシワチョウ | ホッカイドウサッポロシチュウオウク, ホッカイドウチュウオウク |
+| Romanized | Iwate | Shiwa-gun Shiwa-cho, Shiwa-cho | Sapporo-shi Chuo-ku, Chuo-ku |
+| Romanized prefecture (with its suffix) + the romanized names above | — | Iwate-ken Shiwa-gun Shiwa-cho, Iwate-ken Shiwa-cho | Hokkaido Sapporo-shi Chuo-ku, Hokkaido Chuo-ku |
+| Aliases (registered ones only) | — | For example 粕屋郡粕屋町 in Fukuoka | — |
 
-- 都道府県名付きのキーは、検索語から都道府県名を切り出すのではなく、候補の側で連結して作ります。
-- 都道府県名付きのキーは、正規化した検索語が都道府県名で始まり、その後に1文字以上続くときだけ、完全一致と前方一致に使います。部分一致には使いません。そのため「北海道」だけでは市区町村に一致しません。
-- カナとローマ字にも、同じ規則で都道府県付きのキーを作ります（「いわてけんしわちょう」「Iwate-ken Shiwa-cho」）。都道府県のカナはデータの読み（イワテケン、トウキョウト）をそのまま使います。
-- 都道府県のローマ字には、表示名の最後の文字に応じて接尾辞を付けます。「県」は `ken`、「都」は `to`、「府」は `fu`、北海道は付けません（`Iwate-ken`、`Tokyo-to`、`Osaka-fu`、`Hokkaido`）。接尾辞のない `Iwate` を前に付けた形は受け付けません。`Osaka` を付けた形を受け付けると、「Osaka-shi」が「Osaka」＋「Shijonawate-shi」（四條畷市）にも前方一致するように、県庁所在地と同じ名前の多くで余計な候補が出るためです。
+- Keys with the prefecture are made by joining the names on the candidate's side, not by cutting the prefecture off the query.
+- Keys with the prefecture are used for exact and prefix matches only, and only when the normalized query starts with the prefecture name and at least one character follows. They are not used for partial matches, so 北海道 alone does not match any municipality.
+- Katakana and romanized names get keys with the prefecture by the same rule (いわてけんしわちょう, Iwate-ken Shiwa-cho). The prefecture's katakana is its reading in the data as it is (イワテケン, トウキョウト).
+- The romanized prefecture gets a suffix from the last character of its name: `ken` for 県, `to` for 都, `fu` for 府, and none for Hokkaido (`Iwate-ken`, `Tokyo-to`, `Osaka-fu`, `Hokkaido`). `Iwate` without the suffix is not accepted in front. If `Osaka` were accepted, `Osaka-shi` would also prefix-match `Osaka` + `Shijonawate-shi` (四條畷市), and many names that equal their prefectural capital would bring extra candidates.
 
-## 正規化
+## Normalization
 
-照合の前に、検索語と検索キーの両方に同じ正規化をかけます。結果に返す名前は、常にABRの表記のままです。
+Before matching, the query and the search keys go through the same normalization. Returned names always keep the registry's spelling.
 
-### すべてのキーに共通の手順
+### Steps for every key
 
-1. NFKCで正規化します。全角英数字、半角片仮名、分解された濁点（`カ` + U+3099 → `ガ`）がそろいます。
-2. 空白を、前後だけでなく途中のものも含めてすべて除きます。空白とする文字は U+0009〜U+000D、U+0020、U+0085、U+00A0、U+3000 に固定します。各言語の `trim()`・`strip()` は、言語によって除く文字が違うので使いません。
-3. 平仮名（U+3041〜U+3096）を、コードポイントに 0x60 を足して片仮名にします。
+1. Normalize to NFKC. This unifies full-width letters and digits, half-width katakana and decomposed voiced marks (`カ` + U+3099 → `ガ`).
+2. Remove every space, in the middle as well as at the ends. Spaces are fixed as U+0009 to U+000D, U+0020, U+0085, U+00A0 and U+3000. Each language's `trim()` or `strip()` is not used, because they remove different characters.
+3. Turn hiragana (U+3041 to U+3096) into katakana by adding 0x60 to the code point.
 
-### キーの種類ごとに追加する手順
+### Extra steps by kind of key
 
-- **名前のキー**（表示名、郡を除いた名前、区名だけ、都道府県名付き、別名）と比べるとき:
-  1. 「ヶ」「ヵ」を「ケ」に、「之」を「ノ」にします。
-  2. 続いて、文字の置き換え表（下記）を適用します。
-  - どちらも、検索語に漢字が含まれるかどうかではなく、どのキーと比べるかで決まります。たとえば「上の国町」は共通の手順3で「上ノ国町」になり、上ノ国町（01362）に一致します。
-- **カナのキー**と比べるとき: 追加の手順はありません。
-- **ローマ字のキー**と比べるとき:
-  1. NFKDで分解し、結合用のダイアクリティカルマーク（U+0300〜U+036F）を除きます。
-  2. ASCIIの `A`〜`Z` だけを小文字にします。
-  3. `-` を除きます。
-  - `Chūō-ku`、`Chu`+U+0304+`o-ku`、`chuo ku`、`ChuoKu` は、すべて `chuoku` になります。
+- **Name keys** (display name, name without the county, ward name alone, with the prefecture, aliases):
+  1. Replace ヶ and ヵ with ケ, and 之 with ノ.
+  2. Then apply the character replacement table (below).
+  - Both depend on which key is compared, not on whether the query contains kanji. For example, 上の国町 becomes 上ノ国町 through step 3 of the common steps and matches 上ノ国町 (01362).
+- **Katakana keys**: no extra steps.
+- **Romanized keys**:
+  1. Decompose with NFKD and remove combining diacritical marks (U+0300 to U+036F).
+  2. Lower-case ASCII `A` to `Z` only.
+  3. Remove `-`.
+  - `Chūō-ku`, `Chu`+U+0304+`o-ku`, `chuo ku` and `ChuoKu` all become `chuoku`.
 
-キーの種類ごとに、正規化した検索語が空になったら、その種類のキーとは照合しません。たとえば `"-"` はローマ字の正規化で空になるので、ローマ字のキーには一致しません。どの種類でも空になった検索語の結果は、空の `items` です。
+For each kind of key, a query that is empty after normalization is not matched against that kind. For example, `"-"` is empty after the romanized normalization and matches no romanized key. A query that is empty for every kind returns empty `items`.
 
-### 3言語で同じ結果になる範囲
+### Where the three languages agree
 
-Unicodeの正規化の結果は、実行環境が持つUnicodeデータの版によって変わることがあります。3言語で同じ結果を保証するのは、次の文字だけでできた検索語です。それ以外の文字を含む検索語も例外にはしませんが、結果が言語の間で一致するとは限りません。
+The result of Unicode normalization can depend on the Unicode version of the runtime. The three languages are guaranteed to agree only for queries made of the following characters. Other characters do not raise an error, but the results may differ between languages.
 
-- ASCIIの表示可能文字と、全角英数字・記号（U+FF01〜U+FF5E）
-- 平仮名（U+3041〜U+3096）、片仮名（U+30A1〜U+30FA）、長音符（U+30FC）、半角片仮名（U+FF61〜U+FF9F）、結合用の濁点・半濁点（U+3099、U+309A）
-- CJK統合漢字（U+4E00〜U+9FFF）と、別名・置き換えの表に載っている文字
-- ラテン文字の補助と拡張A（U+00C0〜U+017F）と、結合用のダイアクリティカルマーク（U+0300〜U+036F）
-- 上の空白文字
+- Printable ASCII, and full-width letters, digits and symbols (U+FF01 to U+FF5E)
+- Hiragana (U+3041 to U+3096), katakana (U+30A1 to U+30FA), the long vowel mark (U+30FC), half-width katakana (U+FF61 to U+FF9F) and the combining voiced and semi-voiced marks (U+3099, U+309A)
+- CJK unified ideographs (U+4E00 to U+9FFF) and the characters in the alias and replacement tables
+- Latin-1 Supplement and Latin Extended-A (U+00C0 to U+017F) and combining diacritical marks (U+0300 to U+036F)
+- The space characters above
 
-## 別名と文字の置き換え
+## Aliases and character replacements
 
-表記揺れの表は [`data/search-aliases.json`](../data/search-aliases.json) にあり、3つのパッケージに同じ内容を同梱します。
+The table of variants is [`data/search-aliases.json`](../data/search-aliases.json), and the same content is bundled in all three packages.
 
-- `municipalities`: 郡を除いた名前の別名です。郡名や都道府県名を付けたキーも同じように作ります。たとえば天龍村（20413）の別名「天竜村」から、「天竜村」「下伊那郡天竜村」「長野県天竜村」「長野県下伊那郡天竜村」のキーができます。
-- `counties`: 郡名の別名です。その郡に属するすべての町村について、表示名の郡の部分を置き換えたキーを作ります。たとえば「福岡県粕屋郡粕屋町」と「粕屋郡粕屋町」は、粕屋町（40349）に完全一致します。
-- 郡と町村の両方に別名があるとき: 郡名（正式名と別名）と、郡を除いた名前（正式名と別名）のすべての組み合わせでキーを作り、それぞれに都道府県名付きのキーも作ります。正式名どうしの組み合わせだけが正式な表記として扱われ、ほかは別名として扱われます。
-- `characters`: 全国一律に置き換える1文字です。検索語と名前のキーの両方に、先頭から1文字ずつ1回だけ適用します。置き換えた結果をもう一度置き換えることはしません。
+- `municipalities`: aliases of names without the county. Keys with the county or the prefecture are made from them in the same way. For example, the alias 天竜村 of 天龍村 (20413) makes the keys 天竜村, 下伊那郡天竜村, 長野県天竜村 and 長野県下伊那郡天竜村.
+- `counties`: aliases of county names. For every town and village in the county, keys are made with the county part of the display name replaced. For example, 福岡県粕屋郡粕屋町 and 粕屋郡粕屋町 are exact matches for 粕屋町 (40349).
+- When both the county and the town or village have aliases, keys are made for every combination of county name (official and aliases) and name without the county (official and aliases), each also with the prefecture. Only the combination of official names counts as the official spelling; the others count as aliases.
+- `characters`: single characters replaced everywhere. The replacement is applied once, character by character from the start, to both the query and the name keys. A replaced character is not replaced again.
 
-全国一律の置き換えにするのは、データのどの名前にも現れず、別の市区町村と同じ文字列を作らない文字だけです。たとえば `嶋→島` を一律に置き換えると、鹿嶋市と鹿島市が同じキーになってしまいます。そのような揺れは、市区町村ごとの別名として登録します。
+Only characters that appear in no name in the data, and that make no name equal to another municipality's, are replaced everywhere. For example, replacing 嶋 with 島 everywhere would give 鹿嶋市 and 鹿島市 the same key. Such variants are registered as aliases of the municipality instead.
 
-### 表を変えるときの検査
+### Checks when the table changes
 
-テストは、本番と同じ手順で作った完全一致用のキーを検査します。次の場合はテストが失敗します。
+The tests check the exact-match keys built the same way as in production. They fail when:
 
-- 別名から作ったキーが、別の市区町村の正式名から作ったキーと同じになる
-- 別名どうしから作ったキーが、別々の市区町村で同じになる
-- 文字の置き換えによって、正式名から作ったキーが新たに別の市区町村と同じになる
-- 置き換え元の文字がデータの名前に現れる、登録したコードや郡が存在しない、別名が正式名と同じ
+- a key made from an alias equals a key made from the official name of another municipality;
+- keys made from aliases are the same for two different municipalities;
+- a character replacement makes a key from an official name newly equal to another municipality's;
+- a replaced character appears in a name in the data, a registered code or county does not exist, or an alias equals the official name.
 
-正式名どうしが同じになるもの（北海道と福島県の「伊達市」など）は、データそのものの性質なので許容します。
+Official names that are the same (伊達市 in Hokkaido and in Fukushima, for example) are allowed, because that is how the data is.
 
-## 一致の種類と並び順
+## Match types and order
 
-結果は次の順に比べて並べます。
+Results are ordered by comparing, in turn:
 
-1. 一致の種類: 完全一致、前方一致、部分一致の順
-2. 一致の段階: 共通の手順だけで一致、「ヶ」「之」や文字の置き換えを使って一致、別名で一致の順
-3. コード順
+1. Match type: exact, then prefix, then partial
+2. Match stage: matched with the common steps only, then with ヶ, 之 or character replacements, then through an alias
+3. Code order
 
-`topMatchCount` は、1と2が先頭の項目と同じ件数です。3のコード順は数えるときに使いません。
+`topMatchCount` is the number of items equal to the first in 1 and 2. Code order (3) is not considered when counting.
 
-| 検索語 | 結果 | `topMatchType` | `topMatchCount` |
+| Query | Result | `topMatchType` | `topMatchCount` |
 | --- | --- | --- | --- |
-| 府中 | 府中市（13206）、府中市（34208）、府中町（34302） | prefix | 3 |
-| 伊達市 | 01233、07213 | exact | 2 |
-| Kashima-shi | 08222、41207、高島市（25212、`Takashima-shi` に部分一致） | exact | 2 |
-| 鎌ヶ谷 | 鎌ケ谷市（12224） | prefix | 1 |
-| 天竜 | 浜松市天竜区（22140）、天龍村（20413、別名「天竜村」で前方一致） | prefix | 1 |
-| 幌市中 | 札幌市中央区（01101） | partial | 1 |
-| 北海道 | 市区町村の検索では該当なし | `null` | 0 |
+| 府中 | 府中市 (13206), 府中市 (34208), 府中町 (34302) | prefix | 3 |
+| 伊達市 | 01233, 07213 | exact | 2 |
+| Kashima-shi | 08222, 41207, 高島市 (25212, a partial match in `Takashima-shi`) | exact | 2 |
+| 鎌ヶ谷 | 鎌ケ谷市 (12224) | prefix | 1 |
+| 天竜 | 浜松市天竜区 (22140), 天龍村 (20413, a prefix match through the alias 天竜村) | prefix | 1 |
+| 幌市中 | 札幌市中央区 (01101) | partial | 1 |
+| 北海道 | No municipality matches | `null` | 0 |
 
-これらの例は、3言語共通のテストケース [`tests/api-cases.json`](../tests/api-cases.json) でも確かめています。
+These examples are also checked by the shared test cases in [`tests/api-cases.json`](../tests/api-cases.json).

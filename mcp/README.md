@@ -1,10 +1,10 @@
 # machi-regions MCP server
 
-An offline MCP server for accurate Japanese prefecture and municipality lookup and name search, backed by the Address Base Registry data bundled with `machi-regions`.
+[日本語](https://github.com/kurashina-design/machi-regions/blob/main/mcp/README.ja.md)
 
-日本の都道府県・市区町村・行政区を、コード、名前、読み、ローマ字から検索できるローカルMCPサーバーです。サーバーの実行中は外部通信を行いません。
+An offline MCP server for accurate Japanese prefecture and municipality lookup and name search, backed by the Address Base Registry data bundled with `machi-regions`. It searches prefectures, municipalities and wards of designated cities by code, name, reading or romanized name, and makes no network calls while it runs.
 
-## 起動
+## Setup
 
 ```json
 {
@@ -17,30 +17,32 @@ An offline MCP server for accurate Japanese prefecture and municipality lookup a
 }
 ```
 
-Claude Code では次のように登録できます。
+In Claude Code:
 
 ```bash
 claude mcp add machi-regions -- npx -y @kurashina-design/machi-regions-mcp
 ```
 
-初回のパッケージ取得にはネットワーク接続が必要です。ネットワークのない環境では、先にグローバルインストールして実行ファイルを指定します。
+The first run needs the network to download the package. Without a network, install it globally first and register the command.
 
 ```bash
 npm install -g @kurashina-design/machi-regions-mcp
 claude mcp add machi-regions -- machi-regions-mcp
 ```
 
-## ツール
+Node.js 22 or later.
 
-- `search_municipalities`: 市区町村・行政区を名前、読み、ローマ字で検索
-- `search_prefectures`: 都道府県を名前、読み、ローマ字で検索
-- `get_municipality`: 5桁コードで1件取得
-- `get_prefecture`: 2桁コードで1件取得
-- `list_municipalities`: 都道府県内の市区町村・行政区を一覧
-- `list_prefectures`: 47都道府県を一覧
+## Tools
 
-検索語は1〜100文字です。`search_municipalities` の `limit` は1〜100で、既定値は20です。コードは先頭のゼロを含む文字列で渡してください。
+- `search_municipalities`: search municipalities and wards by name, reading or romanized name
+- `search_prefectures`: search prefectures by name, reading or romanized name
+- `get_municipality`: get one municipality or ward by its five-digit code
+- `get_prefecture`: get one prefecture by its two-digit code
+- `list_municipalities`: list the municipalities and wards of a prefecture
+- `list_prefectures`: list the 47 prefectures
 
-## データとライセンス
+Queries are 1 to 100 characters. The `limit` of `search_municipalities` is 1 to 100 and defaults to 20. Pass codes as strings with leading zeros. Every result carries its source and an attribution line to show with the data.
 
-コードは Apache License 2.0、同梱データは公共データ利用規約（第1.0版）に基づきます。詳しくはリポジトリの `LICENSING.md` と `NOTICE` を参照してください。
+## Data and license
+
+The code is under the Apache License 2.0, and the bundled data under the Public Data License 1.0 (PDL1.0). See `LICENSING.md` and `NOTICE` in the package or the [repository](https://github.com/kurashina-design/machi-regions).

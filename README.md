@@ -1,167 +1,89 @@
 # machi-regions
 
-日本の都道府県・市区町村・行政区の名前とコードを、Node.js・Python・Javaでオフライン利用するためのライブラリです。
+[日本語](README.ja.md)
 
-## 共通データ
+Names and codes of Japanese prefectures, municipalities and the wards of designated cities, for offline use from Node.js, Python and Java, with name search and a local MCP server. Use it for prefecture and municipality pickers in forms, to validate submitted region codes, and to aggregate by region.
 
-3言語の関数、引数、レスポンスの型とフィールドは [APIリファレンス](docs/api-reference.md) を参照してください。
+- 47 prefectures and 1,918 municipalities and wards, each with its code, name, katakana reading, romanized name and representative point. Municipalities also carry their type and county.
+- Codes are strings with leading zeros: two digits for prefectures (`"03"`) and five for municipalities and wards (`"03201"`).
+- The data is bundled in every package, so nothing is fetched at run time.
+- Built from the Digital Agency's [Address Base Registry](https://dataset.address-br.digital.go.jp/) and checked against the Ministry of Internal Affairs and Communications' list of local government codes on 2026-12-02 (`asOf`).
 
-[regions.json](data/regions.json) は都道府県47件と市区町村・行政区1,918件を収録しています。市区町村の配列には、ABRに掲載されている政令指定都市本体とその行政区、北方領土の6村が含まれます。郡は町村の `county` に入ります。
+Website and documentation: <https://machi-regions.kurashina.jp/>
 
-[search-aliases.json](data/search-aliases.json) は、名前検索で使う表記揺れの表です（「粕屋郡」→ 糟屋郡など）。ABRのデータではなく、このプロジェクトが作成したものです。項目を追加するときは、別名が別の市区町村の名前とぶつからないことを `python/tests/test_api.py` の検査で確かめます。
+## Packages
 
-都道府県コードは2桁、市区町村・行政区のコードは5桁の文字列です。市区町村・行政区には都道府県コードと、表示名を構成する郡・市区町村・行政区の内訳が入ります。表示名の例は「千代田区」「福岡市中央区」「紫波郡紫波町」です。
+The packages share one dataset, one API and one version number.
 
-出典はデジタル庁の[アドレス・ベース・レジストリ](https://dataset.address-br.digital.go.jp/)の都道府県マスターと市区町村マスターです。Kurashina Design がコードの抽出と表示名の組み立てを行い、共通JSONに加工しました。出典ごとのダウンロードURL、配布ファイルの更新日、展開後のCSVの SHA-256 を JSON の `sources` に記録しています。[アドレス・ベース・レジストリの利用規約（PDL-1.0）](https://www.digital.go.jp/policies/base_registry_address_tos)
+| Package | Install | Documentation |
+| --- | --- | --- |
+| Node.js 22+ | `npm install @kurashina-design/machi-regions` | [nodejs/README.md](nodejs/README.md) |
+| Python 3.11+ | `pip install machi-regions` | [python/README.md](python/README.md) |
+| Java 8+ | `jp.kurashina:machi-regions` on Maven Central | [java/README.md](java/README.md) |
+| MCP server | `npx -y @kurashina-design/machi-regions-mcp` | [mcp/README.md](mcp/README.md) |
 
-都道府県と市区町村・行政区の各項目には、ABR代表点の `latitude`（緯度）と `longitude`（経度）が入ります。単位は度、座標参照系はJGD2011（EPSG:6668）です。代表点がない場合は両方とも `null` です。「紫波郡紫波町」の座標は紫波町の代表点です。
+The functions, options and fields of all three libraries are in the [API reference](docs/api-reference.md). The rules name search follows are in [name search matching rules](docs/name-search.md).
 
-代表点はデジタル庁の[都道府県位置参照拡張](https://data.address-br.digital.go.jp/mt_pref_pos/mt_pref_pos_all.csv.zip)と[市区町村位置参照拡張](https://data.address-br.digital.go.jp/mt_city_pos/mt_city_pos_all.csv.zip)をKurashina Designが加工したものです。位置参照CSVの出典は共通JSONの `sources.prefecturesPosition` と `sources.municipalitiesPosition` に記録しています。
-
-## Node.js版
-
-`nodejs/` にNode.js版のソースとサンプルがあります。各言語で使う元データと生成スクリプトは、ルートの `data/` と `scripts/` にあります。
-
-```sh
-cd nodejs
-npm ci
-npm run build
-```
+## Quick start
 
 ```js
-import { getMunicipality, listMunicipalities, listPrefectures } from "@kurashina-design/machi-regions";
+import { getMunicipality, listMunicipalities, searchMunicipalities } from "@kurashina-design/machi-regions";
 
-const prefectures = listPrefectures();
-const iwate = listMunicipalities("03");
-const morioka = getMunicipality("03201");
-const belongsToIwate = morioka?.item.prefectureCode === "03";
+listMunicipalities("03").items;               // municipalities of Iwate in code order
+getMunicipality("03201")?.item.name;          // "盛岡市"
+getMunicipality("99999");                     // null for an unknown code
+
+const found = searchMunicipalities("福岡県粕屋郡粕屋町");
+if (found.items.length > 0 && found.topMatchType === "exact" && found.topMatchCount === 1) {
+  console.log(found.items[0].code);           // "40349" (糟屋郡粕屋町, found through a variant spelling)
+}
 ```
 
-| 関数 | 結果 |
-| --- | --- |
-| `listPrefectures()` | 都道府県の表示名、2桁コード、カタカナ読み、ローマ字表記を `items` に返す |
-| `prefecturesByCode()` | 2桁コードをキーにした全都道府県の読み取り専用辞書を `byCode` に返す |
-| `listMunicipalities(prefectureCode, options?)` | 市区町村・行政区の表示名、5桁コード、カタカナ読み、ローマ字表記を `items` に返す |
-| `getPrefecture(code)` | 都道府県の表示名、コード、カタカナ読み、ローマ字表記を `item` に返す |
-| `getPrefectureWithMunicipalities(code, options?)` | 都道府県の情報をトップレベルに、その市区町村・行政区の一覧を `municipalities` に返す |
-| `getMunicipality(code)` | 一覧の項目に加え、所属都道府県コードと郡・市区町村・行政区ごとの名前、カタカナ読み、ローマ字表記を `item` に返す |
-| `searchPrefectures(query)` | 名前・カナ・ローマ字で都道府県を検索し、一致した順に `items` に返す |
-| `searchMunicipalities(query, options?)` | 名前・カナ・ローマ字で市区町村・行政区を検索し、一致した順に `items` に返す。表記揺れの別名は `data/search-aliases.json` にある。詳しくは[APIリファレンス](docs/api-reference.md#名前からの検索) |
+Python uses the same names in snake_case (`list_municipalities`, `get_municipality`, `search_municipalities`), and Java has them as static methods of `MachiRegions`. Every result carries its source (`source`) and the date the data was checked (`asOf`).
 
-カタカナ読みは `nameKana`、ローマ字表記は `nameRomaji` に入ります。市区町村・行政区は、ABRの郡・市区町村・行政区のうち該当する部分を順につなぎます。たとえば福岡市中央区は `フクオカシチュウオウク` と `Fukuoka-shi Chuo-ku` です。逆引きで該当する郡や行政区がない場合、それぞれの名前・読み・ローマ字表記は `null` です。
+Name search accepts names, katakana or hiragana readings and romanized names, with or without the county or a prefecture in front, and common variant spellings. Several municipalities share a name (伊達市 is in Hokkaido and in Fukushima), so take the first item as the answer only when `topMatchType` is `"exact"` and `topMatchCount` is 1.
 
-各結果には出典の `source` と抽出基準日の `asOf` が含まれます。不正・未登録のコードを渡すと、市区町村一覧は空の `items` を返し、逆引きは `null` を返します。ビルド時に共通JSONをパッケージ用にコピーするため、実行時はオフラインで利用できます。[TypeScriptの型定義](nodejs/src/types.ts)
+## Data
 
-都道府県を起点にデータを扱う場合は、`getPrefectureWithMunicipalities("01")` を使います。結果の `name` は「北海道」で、`municipalities` に一覧が入ります。不正・未登録のコードには `null` を返します。どちらの関数も `excludeDesignatedCities` を指定できます。
+[data/regions.json](data/regions.json) holds the 47 prefectures and 1,918 municipalities and wards. The municipalities include the designated cities themselves, their wards and the six villages of the Northern Territories listed in the Address Base Registry. A county is given in the `county` field of its towns and villages, not as an item of its own.
 
-`listMunicipalities` の第2引数に `{ excludeDesignatedCities: true }` を渡すと、政令指定都市本体を一覧から省き、その行政区を残します。既定値は `false` です。政令指定都市本体も `getMunicipality` で逆引きできます。
+The data comes from the prefecture and municipality masters of the Digital Agency's [Address Base Registry](https://dataset.address-br.digital.go.jp/). Kurashina Design extracted the codes and composed the display names, such as 千代田区, 福岡市中央区 and 紫波郡紫波町. `sources` in the JSON records the download URL, the last-modified date and the SHA-256 of the extracted CSV of each source.
 
-```js
-// 札幌市を省き、札幌市中央区や札幌市北区は残す。
-const hokkaido = listMunicipalities("01", { excludeDesignatedCities: true });
-```
+`latitude` and `longitude` are the registry's representative point in degrees, JGD2011 (EPSG:6668), taken from the [prefecture](https://data.address-br.digital.go.jp/mt_pref_pos/mt_pref_pos_all.csv.zip) and [municipality](https://data.address-br.digital.go.jp/mt_city_pos/mt_city_pos_all.csv.zip) position extensions. Both are `null` when there is no point.
 
-`prefecturesByCode().byCode["03"]` は岩手県の項目を返し、未登録コードには `undefined` を返します。辞書の列挙順は保証しません。コード順で表示する場合は `listPrefectures().items` を使います。
+[data/search-aliases.json](data/search-aliases.json) is the table of variant spellings for name search (for example 粕屋郡 for 糟屋郡). It is made by this project, not taken from the registry. When you add an entry, the checks in `python/tests/test_api.py` make sure the alias does not collide with the name of another municipality.
 
-### コンソールのサンプル
+## Versioning
 
-`nodejs/` で `npm ci` の後に `npm run example:console` を実行すると、公開関数の呼び出し結果がターミナルに表示されます。別の地域を調べるには [コンソールサンプル](nodejs/examples/console/index.mjs) のコードを書き換えてください。
+The Node.js, Python and Java packages and the MCP server are released together under one version number that follows [Semantic Versioning](https://semver.org/).
 
-### 2段プルダウンのサンプル
-
-`nodejs/` で `npm ci` の後に `npm run example` を実行し、ターミナルに表示されるURL（既定は <http://127.0.0.1:3000>）を開きます。都道府県を変えると市区町村・行政区の選択がクリアされ、候補が入れ替わります。「選択を確認」を押すと、サーバーが送信されたコードの所属関係を照合します。
-
-一覧の各項目と逆引きの両方で、郡名を `county`、町・村の名前を `town` に返します。それぞれに `Kana` と `Romaji` のフィールドがあり、該当しない場合は `null` です。逆引きの `city` は市・区・町・村を含む既存の市区町村名です。
-
-### 市区町村の区分
-
-市区町村の一覧と逆引きは `municipalityType`（Pythonでは `municipality_type`）を返します。都道府県と一緒に取得する市区町村一覧にも含まれます。
-
-| 値 | 区分 | 例 |
+| Change | Version | Example |
 | --- | --- | --- |
-| `city` | 一般の市 | 盛岡市 |
-| `town` | 町 | 紫波町 |
-| `village` | 村 | 鶴居村 |
-| `designated_city` | 政令指定都市本体 | 札幌市 |
-| `designated_city_ward` | 政令指定都市の行政区 | 札幌市中央区 |
-| `special_ward` | 東京都の特別区 | 千代田区 |
+| An API change that breaks compatibility (removing or renaming a function or field, changing the shape of a result) | Major | 1.4.0 → 2.0.0 |
+| New features and data updates (mergers, splits, renamed municipalities, changed types or representative points, new variant spellings) | Minor | 1.4.0 → 1.5.0 |
+| Bug fixes that do not change the data | Patch | 1.4.0 → 1.4.1 |
 
-分類は共通データの生成時にABRの項目とコードから判定します。政令指定都市本体の除外オプションは `designated_city` の項目を省きます。
+- A municipality code that disappears in a merger is a data update and ships in a minor version: the API keeps its shape, and the data keeps matching the municipalities that exist. Release notes list every code that was added, removed or renamed.
+- How recent the data is shows in `asOf` (the date on which the prefectures and municipalities were valid) and `source.lastModified` (the last-modified date of the source files), not in the version number. Release notes state both.
+- With a range such as `^1.0.0`, data updates arrive automatically and breaking changes do not.
 
-## Python版
+Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
-リポジトリルートで `python3 -m pip install ./python` を実行すると、共通JSONを同梱したPython版をインストールできます。公開関数の使い方は [Python版のREADME](python/README.md) を参照してください。
+## Development
 
-## Java版
+[Package CI](.github/workflows/ci.yml) runs on pushes to `main`, on pull requests and by hand from the Actions tab. It tests what would be published, not the source tree.
 
-実行環境はJava 8以降です。JDK 17以降とMavenを使い、リポジトリのルートで `mvn -f java/pom.xml verify` を実行すると、共通JSONを同梱したJava 8対応のJARが生成されます。[Java版のビルド手順とAPIの使用例](java/README.md)
-
-## MCPサーバー
-
-`@kurashina-design/machi-regions-mcp` は、AIクライアントから6つの検索・取得・一覧ツールを使えるローカルMCPサーバーです。本体と同じ版のデータを使い、実行中は外部通信を行いません。
-
-```bash
-npx -y @kurashina-design/machi-regions-mcp
-```
-
-クライアントへの登録方法、ツール一覧、入力制約は [MCPサーバーのREADME](mcp/README.md) を参照してください。
-
-## Webサイト
-
-`site/` は、英語と日本語のドキュメントと、動くデモ付きの使用例14件を載せたWebサイトです（Nuxt・Nuxt UI・Nuxt Content）。Node.js版のソースを直接読み込むので、どのデモもこのリポジトリのデータで動きます。公開先は https://machi-regions.kurashina.jp/ の予定です。リポジトリが公開されるまで、[Pages](.github/workflows/pages.yml) のワークフローは実行されません。
-
-```bash
-cd site
-npm install
-npm run dev       # http://localhost:4700
-npm run generate  # 静的サイトを .output/public に書き出す
-npm run preview   # 書き出したサイトを http://localhost:4710 で確認
-```
-
-使用例を追加するときは、`site/app/examples/` に Vue の単一ファイルコンポーネントを置き、`site/content/en/examples/` と `site/content/ja/examples/` に同じ名前の Markdown を書きます。ページには、そのファイルがそのままソースとして表示されます。
-
-使用例の最後の節「各言語で」は、`site/snippets/` の Node.js・Python・Java のコードと、3言語がそろって出すべき出力（`.out`）から作ります。コードを変えたら次のようにページを更新します。CI は同じ確認（`check`）を Node.js 22・Python 3.11・Java 8 で行い、3言語の出力が一致しない、またはページが古いと失敗します。
-
-```bash
-(cd nodejs && npm run build)
-mvn -q -f java/pom.xml -DskipTests package dependency:copy-dependencies -DincludeScope=runtime
-python3 scripts/site_snippets.py write --java-classpath "java/target/machi-regions-0.0.0.jar:java/target/dependency/*"
-```
-
-## バージョン
-
-Node.js・Python・Javaの3つのパッケージとMCPサーバーは、同じバージョン番号で公開します。番号は [Semantic Versioning](https://semver.org/lang/ja/) に従います。
-
-| 変更 | 上げる番号 | 例 |
-| --- | --- | --- |
-| 互換性を壊すAPIの変更（関数・フィールドの削除や改名、戻り値の形の変更） | メジャー | 1.4.0 → 2.0.0 |
-| 機能の追加と、地域データの更新（合併・分割・名称変更・区分の変更・代表点の変更、表記揺れの追加） | マイナー | 1.4.0 → 1.5.0 |
-| データを変えないバグ修正 | パッチ | 1.4.0 → 1.4.1 |
-
-- 合併などで市区町村コードがなくなることも、データの更新としてマイナーで公開します。APIの形は変わらず、実在する市区町村を正しく表すための変更だからです。追加・削除・名称変更したコードは、リリースノートに一覧にします。
-- データの新しさは、バージョン番号ではなく `asOf`（その日に有効な都道府県・市区町村）と `source.lastModified`（元の配布ファイルの更新日）で示します。リリースノートにも書きます。
-- `^1.0.0` のように指定すると、データの更新は自動で届き、互換性を壊す変更は届きません。
-
-## 開発とテスト
-
-[Package CI](.github/workflows/ci.yml) は、`main` へのプッシュとプルリクエストで実行されます。GitHubのActions画面から手動で実行することもできます。
-
-| ジョブ | 配布物の検証 |
+| Job | What it checks |
 | --- | --- |
-| Node.js 22・24 | npmパッケージを一時ディレクトリにインストールして共通APIテストとESMのimportを実行 |
-| MCP (Node.js 22・24) | 本体とMCPのnpmパッケージを空の利用側ディレクトリに入れ、旧版・2026-07-28版のstdio接続を実行 |
-| Python 3.11 | sdistからwheelを作り、新しい仮想環境にインストールして共通APIテストと `mypy --strict` を実行 |
-| Java | JDK 17でビルドし、Java 8で共通APIテストと配布JARの動作確認を実行 |
+| Node.js 22 and 24 | Installs the npm package in a temporary directory and runs the shared API tests, the ESM import and strict TypeScript types |
+| MCP (Node.js 22 and 24) | Installs the core and MCP npm packages in an empty project and connects over stdio with both protocol eras |
+| Python 3.11 | Builds the wheel from the sdist, installs it in a new virtual environment and runs the shared API tests and `mypy --strict` |
+| Java | Builds with JDK 17 and runs the shared API tests and the packaged JAR on Java 8 |
+| Website | Type-checks and generates the site, and runs every example in three languages to compare their output |
 
-各ジョブは配布物に含まれる地域データを共通JSONと照合します。
+Every job compares the bundled data with the shared JSON, and the Python job checks that every package uses the same version. Artifacts of a successful run can be downloaded from the Actions tab for seven days.
 
-PythonのジョブはDockerで手元でも再現できます。CIと同じ [scripts/ci/python-package.sh](scripts/ci/python-package.sh) をPython 3.11のコンテナで実行し、手元の作業ツリーには書き込みません。
-
-```sh
-docker compose run --rm python311
-```成功したジョブの配布物は、Actionsの実行結果から7日間ダウンロードできます。
-
-Node.js版の依存関係とPython版をインストールした後、リポジトリルートから実行します。3言語で同じ [APIテストケース](tests/api-cases.json) を使います。
+The three languages share the [API test cases](tests/api-cases.json). After installing the Node.js dependencies and the Python package, run from the repository root:
 
 ```sh
 npm --prefix nodejs test
@@ -170,24 +92,44 @@ python3 -m unittest discover -s python/tests
 mvn -f java/pom.xml verify
 ```
 
-## ライセンス
+The Python job can be reproduced with Docker. It runs the same [scripts/ci/python-package.sh](scripts/ci/python-package.sh) in a Python 3.11 container and writes nothing to your working tree.
 
-コードは [Apache License 2.0](LICENSE) です。同梱の地域データ（`data/regions.json` と各パッケージの `regions.json`）は、デジタル庁「アドレス・ベース・レジストリ」を加工したもので、公共データ利用規約（第1.0版）（PDL1.0）に従います。適用範囲、データを使うときの出典の書き方、名前とロゴの扱いは [LICENSING.md](LICENSING.md)、データの出典と加工内容は [NOTICE](NOTICE) にあります。
+```sh
+docker compose run --rm python311
+```
 
-machi-regions は Kurashina Design が開発しています。jomon-imago は Kurashina Design のブランドです。
+### Website
 
-Copyright 2026 Tomohiro Kaneda (Kurashina Design)
+`site/` is the website with English and Japanese documentation and 14 examples with live demos (Nuxt, Nuxt UI and Nuxt Content). It imports the Node.js sources directly, so every demo runs on the data in this repository.
 
-## 再生成
+```sh
+cd site
+npm install
+npm run dev       # http://localhost:4700
+npm run generate  # writes the static site to .output/public
+npm run preview   # serves the generated site at http://localhost:4710
+```
 
-Python 3.11以降の標準ライブラリで生成できます。各 `--*-last-modified` はZIP配布時の HTTP `Last-Modified` に基づく日付で、公開APIの `source.lastModified` になります。`--as-of` はCSV内の施行日・廃止日でどの日に有効な行を抽出するかの基準日で、公開APIの `asOf` になります。
+To add an example, put a Vue single-file component in `site/app/examples/` and write Markdown files of the same name in `site/content/en/examples/` and `site/content/ja/examples/`. The page shows the component file as its source.
 
-`asOf` には、次の2つを確かめた日を指定します。確かめずに日付だけを進めると、その日までのデータを保証したように見えるので、必ず両方を行います。
+The last section of each example, "In each language", is made from the Node.js, Python and Java code in `site/snippets/` and the output all three must print (`.out`). After changing the code, update the pages as follows. CI runs the same comparison (`check`) on Node.js 22, Python 3.11 and Java 8 and fails if the outputs differ or a page is out of date.
 
-1. ABRの4つの配布ファイルが最新であること。HTTP `Last-Modified` を確かめ、展開後のCSVの SHA-256 を `data/regions.json` の `sources` の `csvSha256` と比べます。変わっていれば、新しい日付で生成し直し、差分を確かめます。
-2. 生成したデータのコードと名前が、総務省「[都道府県コード及び市区町村コード](https://www.soumu.go.jp/denshijiti/code.html)」のExcelファイルと一致すること。`scripts/check_mic_codes.py` で確かめます。総務省の表記が登録済みの表記揺れ（梼原町など）と一致する名前は、違いとして扱いません。
+```sh
+(cd nodejs && npm run build)
+mvn -q -f java/pom.xml -DskipTests package dependency:copy-dependencies -DincludeScope=runtime
+python3 scripts/site_snippets.py write --java-classpath "java/target/machi-regions-0.0.0.jar:java/target/dependency/*"
+```
 
-ABRや総務省の一覧に、まだ反映されていない変更までは保証できません。`asOf` は「同梱したABRの施行日・廃止日に基づき、この日に有効な行を抽出した日」です。
+## Regenerating the data
+
+The generator needs only the Python 3.11+ standard library. Each `--*-last-modified` is the date from the HTTP `Last-Modified` of the ZIP download and becomes `source.lastModified`. `--as-of` is the date on which rows are valid according to the start and end dates in the CSV, and becomes `asOf`.
+
+Set `asOf` to the date you checked both of the following. Moving the date without checking would suggest the data is guaranteed up to that day.
+
+1. The four registry files are the latest. Check the HTTP `Last-Modified` and compare the SHA-256 of each extracted CSV with `csvSha256` in `sources` of `data/regions.json`. If they changed, regenerate with the new dates and review the diff.
+2. The codes and names match the Excel file of the ministry's [list of prefecture and municipality codes](https://www.soumu.go.jp/denshijiti/code.html). `scripts/check_mic_codes.py` compares them; a ministry spelling that matches a registered variant (such as 梼原町) is not a difference.
+
+Changes not yet in the registry or in the ministry's list cannot be covered. `asOf` is the date for which rows valid on that day were extracted from the bundled registry data.
 
 ```sh
 curl -fL https://data.address-br.digital.go.jp/mt_pref/mt_pref_all.csv.zip -o /tmp/mt_pref_all.csv.zip
@@ -207,8 +149,16 @@ python3 scripts/generate_regions.py \
   --as-of 2026-12-02 \
   --output data/regions.json
 
-curl -fL https://www.soumu.go.jp/main_content/000925835.xlsx -o /tmp/mic-codes.xlsx  # 総務省のページから最新のExcelファイルのURLを確かめる
+curl -fL https://www.soumu.go.jp/main_content/000925835.xlsx -o /tmp/mic-codes.xlsx  # check the latest file URL on the ministry's page
 python3 scripts/check_mic_codes.py /tmp/mic-codes.xlsx
 ```
 
-同じ入力CSVと日付からは同じJSONが生成されます。配布URLの内容が更新された場合は、`csvSha256` で元データの変更を確認できます。
+The same CSV files and dates always produce the same JSON. If a download URL starts serving new content, `csvSha256` shows that the source changed.
+
+## License
+
+The code is under the [Apache License 2.0](LICENSE). The bundled region data (`data/regions.json` and the `regions.json` in each package) is processed from the Digital Agency's Address Base Registry and is under the Public Data License 1.0 (PDL1.0). [LICENSING.md](LICENSING.md) explains which terms apply to what, how to credit the data and how the names and logos may be used; [NOTICE](NOTICE) lists the sources and the processing.
+
+machi-regions is developed by Kurashina Design. jomon-imago is a brand of Kurashina Design.
+
+Copyright 2026 Tomohiro Kaneda (Kurashina Design)

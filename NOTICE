@@ -1,6 +1,49 @@
 machi-regions
 Copyright 2026 Tomohiro Kaneda (Kurashina Design)
 
+English first, then Japanese. / 英語の後に日本語があります。
+
+The code of this software is provided under the Apache License 2.0 (see LICENSE).
+The bundled region data (regions.json) is under the Public Data License 1.0 described below.
+See LICENSING.md for which terms apply to the code and to the data.
+
+----------------------------------------------------------------------
+Source of the bundled data
+
+The region data bundled in this package (regions.json) was made by Kurashina Design by
+processing the following datasets of the Digital Agency's Address Base Registry.
+
+- Prefecture master
+  https://data.address-br.digital.go.jp/mt_pref/mt_pref_all.csv.zip (file last modified 2024-03-12)
+- Municipality master
+  https://data.address-br.digital.go.jp/mt_city/mt_city_all.csv.zip (file last modified 2024-03-12)
+- Prefecture master position reference extension
+  https://data.address-br.digital.go.jp/mt_pref_pos/mt_pref_pos_all.csv.zip (file last modified 2024-03-12)
+- Municipality master position reference extension
+  https://data.address-br.digital.go.jp/mt_city_pos/mt_city_pos_all.csv.zip (file last modified 2024-03-14)
+
+About the datasets: https://dataset.address-br.digital.go.jp/
+Terms of use: Public Data License 1.0 (PDL1.0)
+  https://www.digital.go.jp/policies/base_registry_address_tos
+
+Main processing
+- Extracted the prefectures, municipalities and wards valid on 2026-12-02 according to their start
+  and end dates. This is the date on which the files above were confirmed to be the latest and
+  their codes and names were confirmed to match the list of prefecture and municipality codes of
+  the Ministry of Internal Affairs and Communications.
+- Took the two-digit prefecture codes and five-digit municipality codes (the six-digit codes are
+  used only for validation).
+- Composed display names by joining the county, municipality and ward names, katakana readings
+  and romanized names.
+- Determined the type of municipality (city, town, village, designated city, ward of a designated
+  city, special ward).
+- Added the representative points of the position reference extensions as latitude and longitude.
+
+The SHA-256 of each CSV and its download URL are recorded in sources of regions.json.
+
+======================================================================
+日本語
+
 このソフトウェアのコードは Apache License 2.0 で提供します（LICENSE を参照）。
 同梱する地域データ（regions.json）は、次の節に記載する公共データ利用規約（第1.0版）に従います。
 コードとデータの適用範囲は LICENSING.md を参照してください。

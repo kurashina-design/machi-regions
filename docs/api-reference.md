@@ -1,112 +1,125 @@
-# machi-regions APIリファレンス
+# machi-regions API reference
 
-Node.js・Python・Javaは同じ地域データをパッケージに同梱します。呼び出しにネットワーク接続は不要です。セットアップは [Node.js版](../README.md#nodejs版)、[Python版](../python/README.md)、[Java版](../java/README.md) を参照してください。
+[日本語](api-reference.ja.md)
 
-## 関数と戻り値
+The Node.js, Python and Java packages bundle the same region data, and no call uses the network. For setup, see the [Node.js](../nodejs/README.md), [Python](../python/README.md) and [Java](../java/README.md) READMEs.
 
-コードは先頭ゼロを含む文字列です。都道府県は2桁（`"03"`）、市区町村・行政区は5桁（`"03201"`）を渡します。
+## Functions and results
 
-| 操作 | Node.js / Java | Python | 結果 |
+Codes are strings with leading zeros: two digits for a prefecture (`"03"`) and five for a municipality or ward (`"03201"`).
+
+| Operation | Node.js / Java | Python | Result |
 | --- | --- | --- | --- |
-| 都道府県一覧 | `listPrefectures()` | `list_prefectures()` | `items` にコード順の都道府県 |
-| 都道府県辞書 | `prefecturesByCode()` | `prefectures_by_code()` | `byCode` / `by_code` に2桁コードから都道府県への読み取り専用の辞書。列挙順は未規定 |
-| 市区町村・行政区一覧 | `listMunicipalities(prefectureCode, …)` | `list_municipalities(prefecture_code, …)` | `items` にコード順の一覧。不正・未登録のコードには空の一覧 |
-| 都道府県逆引き | `getPrefecture(code)` | `get_prefecture(code)` | `item` に都道府県。不正・未登録のコードには `null` / `None` |
-| 市区町村・行政区逆引き | `getMunicipality(code)` | `get_municipality(code)` | `item` に市区町村・行政区の詳細。不正・未登録のコードには `null` / `None` |
-| 都道府県とその市区町村を一括取得 | `getPrefectureWithMunicipalities(prefectureCode, …)` | `get_prefecture_with_municipalities(prefecture_code, …)` | 都道府県フィールドと `municipalities` をトップレベルに返す。不正・未登録のコードには `null` / `None` |
+| List prefectures | `listPrefectures()` | `list_prefectures()` | Prefectures in code order in `items` |
+| Prefectures by code | `prefecturesByCode()` | `prefectures_by_code()` | A read-only map from two-digit code to prefecture in `byCode` / `by_code`. Its iteration order is unspecified |
+| List municipalities and wards | `listMunicipalities(prefectureCode, …)` | `list_municipalities(prefecture_code, …)` | A list in code order in `items`. An empty list for an invalid or unknown code |
+| Look up a prefecture | `getPrefecture(code)` | `get_prefecture(code)` | The prefecture in `item`. `null` / `None` for an invalid or unknown code |
+| Look up a municipality or ward | `getMunicipality(code)` | `get_municipality(code)` | The municipality or ward with details in `item`. `null` / `None` for an invalid or unknown code |
+| A prefecture with its municipalities | `getPrefectureWithMunicipalities(prefectureCode, …)` | `get_prefecture_with_municipalities(prefecture_code, …)` | The prefecture's fields and `municipalities` at the top level. `null` / `None` for an invalid or unknown code |
 
-一覧と一括取得には、政令指定都市本体を省き、行政区を残すオプションがあります。省略時は本体も含みます。
+The list and the prefecture-with-municipalities call can leave out the designated cities themselves and keep their wards. By default the cities are included.
 
-| 言語 | 指定方法の例 |
+| Language | Example |
 | --- | --- |
 | Node.js | `listMunicipalities("01", { excludeDesignatedCities: true })` |
 | Python | `list_municipalities("01", exclude_designated_cities=True)` |
 | Java | `MachiRegions.listMunicipalities("01", true)` |
 
-辞書に未登録のコードは含まれません。取得時はNode.jsで `undefined`、Javaの `Map.get` で `null`、Pythonの添字アクセスで `KeyError` になります。Pythonの `dict` 相当の `get` を使うと `None` を返します。
+An unknown code is not in the map: Node.js gives `undefined`, Java's `Map.get` gives `null`, and indexing in Python raises `KeyError`. Python's `get`, as on a `dict`, returns `None`.
 
-## 名前からの検索
+## Search by name
 
-| 操作 | Node.js / Java | Python |
+| Operation | Node.js / Java | Python |
 | --- | --- | --- |
-| 都道府県を名前で検索 | `searchPrefectures(query)` | `search_prefectures(query)` |
-| 市区町村・行政区を名前で検索 | `searchMunicipalities(query, …)` | `search_municipalities(query, …)` |
+| Search prefectures by name | `searchPrefectures(query)` | `search_prefectures(query)` |
+| Search municipalities and wards by name | `searchMunicipalities(query, …)` | `search_municipalities(query, …)` |
 
-表示名・カタカナ読み・ローマ字のどれでも検索できます。市区町村は、郡を省いた名前（「紫波町」）、行政区の区名だけ（「中央区」）、都道府県名を付けた名前（「岩手県紫波町」「北海道中央区」、読みの「いわてけんしわちょう」、ローマ字の「Iwate-ken Shiwa-cho」）でも引けます。都道府県名だけでは市区町村を返しません。都道府県ごとの一覧には `listMunicipalities` を使います。
+The query can be the display name, the katakana reading or the romanized name. A municipality is also found by its name without the county (紫波町), by the ward name alone (中央区) and with the prefecture in front (岩手県紫波町, 北海道中央区, the reading いわてけんしわちょう, or the romanized Iwate-ken Shiwa-cho). A prefecture name alone does not return municipalities; use `listMunicipalities` to list a prefecture's municipalities.
 
-検索語は、全角・半角、平仮名・片仮名、空白、ローマ字の大文字・小文字と長音記号（`Chūō`）の違いを区別しません。名前では「ヶ」「ヵ」「ケ」と「之」「ノ」「の」を同じ文字として扱います。名前のキーでは、登録された文字の置き換え（﨑・髙など）も使います。地名ごとの旧字体・略字は登録した別名で扱います（例: 「粕屋郡」→ 糟屋郡、「塩釜市」→ 塩竈市、「竜ケ崎市」→ 龍ケ崎市）。別名の一覧は同梱の `search-aliases.json` にあります。結果に返す名前は常にABRの表記です。ローマ字はハイフンも除いて比べます。正規化して空になった検索キーは照合しません。都道府県名を付けたキーは、その後に文字が続く場合の完全一致・前方一致に使います。
+The query ignores differences between full-width and half-width characters, hiragana and katakana, spaces, and the case and long-vowel marks of romanized names (`Chūō`). In names, ヶ, ヵ and ケ are treated as the same character, as are 之, ノ and の. Name keys also use registered character replacements (such as 﨑 and 髙). Old or simplified forms specific to a place are handled by registered aliases (for example 粕屋郡 → 糟屋郡, 塩釜市 → 塩竈市, 竜ケ崎市 → 龍ケ崎市); the bundled `search-aliases.json` lists them. Results always use the registry's spelling. Romanized names are also compared without hyphens. A query that becomes empty after normalization matches nothing. Keys with the prefecture in front are used only for exact and prefix matches when more characters follow the prefecture name.
 
-### 戻り値
+### Result
 
-一覧と同じ `items`・`source`・`asOf` に、件数のフィールドが付きます。`items` の項目は逆引きと同じで、市区町村には `prefectureCode` が含まれます。
+A search result has the same `items`, `source` and `asOf` as a list, plus match counts. Items are the same as in a lookup, so a municipality includes `prefectureCode`.
 
-| フィールド | Python | 内容 |
+| Field | Python | Meaning |
 | --- | --- | --- |
-| `items` | `items` | 一致した項目。完全一致、前方一致、部分一致の順。同じ種類では、正式な表記で一致したもの、「ヶ」などの揺れで一致したもの、別名で一致したものの順。その次はコード順 |
-| `totalMatches` | `total_matches` | 絞り込みの後、件数の上限を適用する前の該当件数 |
-| `topMatchType` | `top_match_type` | 先頭の項目の一致の種類。`"exact"`・`"prefix"`・`"partial"`。該当なしなら `null` / `None` |
-| `topMatchCount` | `top_match_count` | 先頭の項目と同じ順位の件数。該当なしなら0 |
+| `items` | `items` | The matching items: exact matches, then prefix matches, then partial matches. Within each, matches on the official spelling come first, then matches through variants such as ヶ, then matches through aliases, and then code order |
+| `totalMatches` | `total_matches` | The number of matches after filtering and before the limit |
+| `topMatchType` | `top_match_type` | The match type of the first item: `"exact"`, `"prefix"` or `"partial"`. `null` / `None` when nothing matches |
+| `topMatchCount` | `top_match_count` | The number of items ranked equal to the first. 0 when nothing matches |
 
-同じ名前の市区町村は複数あります（「伊達市」は北海道と福島県）。先頭の1件を答えとして使うのは、`items` が空でなく、`topMatchType` が `"exact"` で `topMatchCount` が1のときにしてください。
+Several municipalities share a name (伊達市 is in Hokkaido and in Fukushima). Take the first item as the answer only when `items` is not empty, `topMatchType` is `"exact"` and `topMatchCount` is 1.
 
-### 市区町村の検索のオプション
+### Options for municipality search
 
-| オプション | 内容 |
+| Option | Meaning |
 | --- | --- |
-| `prefectureCode` | 2桁の都道府県コードで絞り込む。未登録のコードなら該当なし。`null` / `None` は指定なし |
-| `excludeDesignatedCities` | 政令指定都市本体を省き、行政区を残す |
-| `limit` | 返す項目数の上限。省略または `null` / `None` で上限なし。0以下なら `items` は空で、件数は返る |
+| `prefectureCode` | Only municipalities of this two-digit prefecture code. An unknown code matches nothing. `null` / `None` means no filter |
+| `excludeDesignatedCities` | Leave out the designated cities themselves and keep their wards |
+| `limit` | The most items to return. Omitted or `null` / `None` means no limit. At 0 or below, `items` is empty and the counts are still returned |
 
-| 言語 | 指定方法の例 |
+| Language | Example |
 | --- | --- |
 | Node.js | `searchMunicipalities("中央区", { prefectureCode: "01", limit: 20 })` |
 | Python | `search_municipalities("中央区", prefecture_code="01", limit=20)` |
 | Java | `MachiRegions.searchMunicipalities("中央区", MunicipalitySearchOptions.builder().prefectureCode("01").limit(20).build())` |
 
-`limit` は符号付き32ビットの整数です。Node.jsは整数でない値（`1.5`、`NaN`、真偽値、文字列など）に `TypeError`、範囲外の値に `RangeError` を投げます。Pythonは `int` 以外（`bool` と `float` を含む）に `TypeError`、範囲外の値に `ValueError` を送出します。オプションは検索語より先に確かめます。検索語が空文字、空白だけ、文字列以外（`null` / `None` を含む）の場合は、例外にせず空の `items` を返します。
+`limit` is a signed 32-bit integer. Node.js throws `TypeError` for a value that is not an integer (`1.5`, `NaN`, a boolean, a string and so on) and `RangeError` for a value out of range. Python raises `TypeError` for anything but an `int` (including `bool` and `float`) and `ValueError` for a value out of range. Options are checked before the query. An empty query, one of only spaces, or one that is not a string (including `null` / `None`) returns empty `items` instead of raising.
 
-3言語で同じ結果になることを保証するのは、ASCII、全角英数字、平仮名、片仮名、半角片仮名、CJK統合漢字、ラテン文字の補助と拡張A、およびその結合文字でできた検索語です。それ以外の文字を含む検索語は、実行環境のUnicodeの版によって結果が変わることがあります。照合と並び順の規則の詳細は [名前検索の照合規則](name-search.md) にあります。
+The three languages are guaranteed to give the same result for queries made of ASCII, full-width letters and digits, hiragana, katakana, half-width katakana, CJK unified ideographs, Latin-1 Supplement and Latin Extended-A, and their combining marks. A query with other characters may give results that depend on the Unicode version of the runtime. The matching and ordering rules are in [name search matching rules](name-search.md).
 
-## 項目のフィールド
+## Item fields
 
-以下はNode.jsとJavaのフィールド名です。Javaは `nameRomaji()` のようなアクセサー、Pythonは `item["name_romaji"]` のようなスネークケースのキーを使います。
+These are the field names in Node.js and Java. Java uses accessors such as `nameRomaji()`, and Python uses snake_case keys such as `item["name_romaji"]`.
 
-| フィールド | 型と意味 | 対象 |
+| Field | Type and meaning | In |
 | --- | --- | --- |
-| `code` | 文字列の地域コード | 全項目 |
-| `name`、`nameKana`、`nameRomaji` | 表示名、カタカナ読み、ローマ字。市区町村では該当する郡・市区町村・行政区を順につなぐ。ローマ字の区切りは半角空白 | 全項目 |
-| `latitude`、`longitude` | ABR代表点の緯度・経度。単位は度、座標参照系はJGD2011（EPSG:6668）。代表点がない場合は両方とも `null` / `None` | 全項目 |
-| `municipalityType` | 市区町村・行政区の区分 | 市区町村の一覧と詳細 |
-| `county`、`countyKana`、`countyRomaji` | 郡名と読み。郡に属さない場合はすべて `null` / `None` | 市区町村の一覧と詳細 |
-| `town`、`townKana`、`townRomaji` | 町・村の名前と読み。市・区の場合はすべて `null` / `None` | 市区町村の一覧と詳細 |
-| `prefectureCode` | 所属都道府県の2桁コード | 市区町村の詳細 |
-| `city`、`cityKana`、`cityRomaji` | 市・区・町・村の名前と読み。政令指定都市の行政区では親の市名 | 市区町村の詳細 |
-| `ward`、`wardKana`、`wardRomaji` | 政令指定都市の行政区名と読み。該当しなければすべて `null` / `None` | 市区町村の詳細 |
+| `code` | The region code as a string | All items |
+| `name`, `nameKana`, `nameRomaji` | The display name, katakana reading and romanized name. For a municipality, the county, municipality and ward parts that apply are joined in order. Parts of a romanized name are separated by a space | All items |
+| `latitude`, `longitude` | The registry's representative point in degrees, JGD2011 (EPSG:6668). Both `null` / `None` when there is no point | All items |
+| `municipalityType` | The type of municipality or ward | Municipality lists and details |
+| `county`, `countyKana`, `countyRomaji` | The county and its reading. All `null` / `None` outside a county | Municipality lists and details |
+| `town`, `townKana`, `townRomaji` | The town or village name and its reading. All `null` / `None` for a city or ward | Municipality lists and details |
+| `prefectureCode` | The two-digit code of the prefecture | Municipality details |
+| `city`, `cityKana`, `cityRomaji` | The name of the city, ward, town or village and its reading. For a ward of a designated city, the parent city | Municipality details |
+| `ward`, `wardKana`, `wardRomaji` | The ward of a designated city and its reading. All `null` / `None` otherwise | Municipality details |
 
-`MunicipalityType` の値は `city`、`town`、`village`、`designated_city`、`designated_city_ward`、`special_ward` です。Javaのenum定数は大文字で、JacksonのJSON出力はこの小文字の値に揃います。
+`municipalityType` (`municipality_type` in Python) is one of six values. Java's enum constants are upper case (such as `DESIGNATED_CITY_WARD`), and Jackson writes them as these lower-case values.
 
-## 出典と基準日
+| Value | Type | Example |
+| --- | --- | --- |
+| `city` | City | 盛岡市 |
+| `town` | Town | 紫波町 |
+| `village` | Village | 鶴居村 |
+| `designated_city` | Designated city itself | 札幌市 |
+| `designated_city_ward` | Ward of a designated city | 札幌市中央区 |
+| `special_ward` | Special ward of Tokyo | 千代田区 |
 
-該当するレスポンスには、出典の `source` と基準日の `asOf`（Pythonでは `as_of`、形式は `YYYY-MM-DD`）が付きます。一括取得の出典は市区町村一覧のものです。
+The type is determined from the registry's fields and codes when the shared data is generated. The option that leaves out designated cities removes the `designated_city` items.
 
-`asOf` は、同梱したABRの施行日・廃止日に基づき、この日に有効な都道府県・市区町村を抽出した基準日です。ABRの配布ファイルが最新であることと、総務省の「都道府県コード及び市区町村コード」とコード・名前が一致することを確かめた日を使います。ABRと総務省の一覧のどちらにも反映されていない変更までは保証しません。
+## Source and reference date
 
-出典のフィールドは `publisher`（提供者）、`dataset`（データセット名）、`url`（配布元）、`license`（利用条件）、`processedBy` / `processed_by`（加工主体）、`lastModified` / `last_modified`（元の配布ファイルの更新日。配布元の HTTP `Last-Modified` から取った `YYYY-MM-DD`）です。都道府県の結果は都道府県マスター、市区町村の結果は市区町村マスターの日付です。代表点の出典は [共通データ](../data/regions.json) の `sources` に記録しています。
+Responses carry their source in `source` and the reference date in `asOf` (`as_of` in Python, as `YYYY-MM-DD`). A prefecture with its municipalities carries the source of the municipality list.
 
-## JSONへの変換
+`asOf` is the date for which the prefectures and municipalities valid on that day were extracted, according to the start and end dates in the bundled registry data. It is the date on which the registry files were confirmed to be the latest and the codes and names were confirmed to match the ministry's list of prefecture and municipality codes. Changes not yet in either are not covered.
 
-3言語とも、同じ呼び出しから同じキー名のJSONを作れます。キーはcamelCaseです。
+The source fields are `publisher`, `dataset`, `url` (where it is distributed), `license` (terms of use), `processedBy` / `processed_by` (who processed it) and `lastModified` / `last_modified` (the last-modified date of the source file, `YYYY-MM-DD` from the HTTP `Last-Modified` of the download). Prefecture results give the prefecture master's date, and municipality results the municipality master's. The sources of the representative points are in `sources` of the [shared data](../data/regions.json).
 
-| 言語 | 方法 |
+## Converting to JSON
+
+All three languages make JSON with the same keys from the same call. Keys are camelCase.
+
+| Language | How |
 | --- | --- |
 | Node.js | `JSON.stringify(result)` |
 | Python | `json.dumps(to_json_compatible(result), ensure_ascii=False)` |
-| Java | Jacksonの `ObjectMapper` で `writeValueAsString(result)` |
+| Java | `writeValueAsString(result)` on a Jackson `ObjectMapper` |
 
-Pythonの `to_json_compatible(result)` は、読み取り専用のマッピングを `dict` に、タプルを `list` に変換し、キーをNode.js・Javaと同じcamelCaseにした複製を返します。`by_code` のキーの地域コードはそのままです。未登録のコードで返った `None` は `None` のまま返します。型注釈では引数を公開関数のレスポンスと `None` に限っていますが、実行時にレスポンスの構造までは検証しません。マッピング以外の値を渡した場合と、JSONにできない値（文字列・数値・真偽値・`None`・マッピング・タプル・リスト以外）を含む場合は `TypeError` になります。戻り値の型は `dict[str, JsonValue]` です。Python内でsnake_caseのまま扱う場合は `json.dumps(result, default=dict)` を使います。
+Python's `to_json_compatible(result)` returns a copy in which read-only mappings become `dict`, tuples become `list` and keys become camelCase like Node.js and Java. Region codes used as keys of `by_code` stay as they are. `None` for an unknown code stays `None`. The type annotation accepts only responses of the public functions and `None`, but the structure is not checked at run time. A value that is not a mapping, or one that contains values JSON cannot hold (anything but strings, numbers, booleans, `None`, mappings, tuples and lists), raises `TypeError`. The return type is `dict[str, JsonValue]`. To keep the snake_case keys, use `json.dumps(result, default=dict)`.
 
-## 配布物の型
+## Types in the packages
 
-- **Node.js** は、npmパッケージに同梱したTypeScriptの宣言ファイルを参照します。公開型はパッケージから `import type` で読み込めます。[公開型の定義](../nodejs/src/types.ts)
-- **Python** は、wheelに同梱した型注釈と `py.typed` を参照します。戻り値の型はパッケージから読み込め、型チェッカーは `item["municipality_type"]` を `MunicipalityType` として扱います。レスポンスの外側は辞書、一覧はタプル、項目とコード辞書は読み取り専用のマッピングです。[公開型の定義](../python/src/machi_regions/_types.py)
-- **Java** は、JARの公開クラス、ジェネリクス、enumを参照します。たとえば逆引きの市区町村は `MachiRegions.RegionLookup<MachiRegions.Municipality>` です。アクセサーの戻り値が `null` になり得る条件は上記のとおりです。結果の型は読み取り専用で、公開のコンストラクタはありません。JacksonでJSONにはできますが、JSONから結果の型を作り直すことはAPIとして保証しません。[公開APIの定義](../java/src/main/java/jp/kurashina/machiregions/MachiRegions.java)
+- **Node.js** uses the TypeScript declarations in the npm package. Public types can be imported from the package with `import type`. [Public type definitions](../nodejs/src/types.ts)
+- **Python** uses the type annotations and `py.typed` in the wheel. Result types can be imported from the package, and type checkers see `item["municipality_type"]` as `MunicipalityType`. Responses are dictionaries, lists are tuples, and items and the code map are read-only mappings. [Public type definitions](../python/src/machi_regions/_types.py)
+- **Java** uses the public classes, generics and enums of the JAR. For example, a municipality lookup is `MachiRegions.RegionLookup<MachiRegions.Municipality>`. When an accessor can return `null` is described above. Result types are read-only and have no public constructors. Jackson can write them as JSON, but reading JSON back into them is not part of the API. [Public API](../java/src/main/java/jp/kurashina/machiregions/MachiRegions.java)

@@ -50,6 +50,8 @@ def collect():
     examples = {
         "README.md": r"machi-regions-([0-9][^/\"]*?)\.jar",
         "java/README.md": r"<version>([^<]+)</version>|machi-regions-([0-9][^`]*?)\.jar",
+        "README.ja.md": r"machi-regions-([0-9][^/\"]*?)\.jar",
+        "java/README.ja.md": r"<version>([^<]+)</version>|machi-regions-([0-9][^`]*?)\.jar",
         "site/content/en/docs/1.getting-started.md": r"<version>([^<]+)</version>",
         "site/content/ja/docs/1.getting-started.md": r"<version>([^<]+)</version>",
         "site/app/pages/index.vue": r"<version>([^<]+)</version>",

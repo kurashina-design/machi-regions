@@ -1,20 +1,22 @@
 # machi-regions
 
-日本の都道府県（47件）と市区町村・行政区（1,918件）の名前・コード・読み・代表点を、オフラインで使うためのライブラリです。フォームの選択肢、送信された地域コードの検証、地域別の集計に使えます。Node.js版・Java版も同じデータと同じAPIで提供しています。
+[日本語](https://github.com/kurashina-design/machi-regions/blob/main/python/README.ja.md)
 
-- データ基準日: 2026-12-02（デジタル庁 アドレス・ベース・レジストリの 2024-03-12 更新版から抽出し、総務省のコード一覧と照合）
-- コードは先頭のゼロを含む文字列です。都道府県は2桁（`"03"`）、市区町村・行政区は5桁（`"03201"`）です。
-- データはパッケージに同梱しているので、実行時にネットワーク接続は不要です。
+Names, codes, readings and representative points of Japanese prefectures (47) and municipalities and wards (1,918), for offline use. Use it for prefecture and municipality pickers in forms, to validate submitted region codes, and to aggregate by region. Node.js and Java versions with the same data and API are also available.
 
-## インストール
+- Data as of 2026-12-02: extracted from the Digital Agency's Address Base Registry (files last modified 2024-03-12) and checked against the ministry's list of local government codes.
+- Codes are strings with leading zeros: two digits for prefectures (`"03"`) and five for municipalities and wards (`"03201"`).
+- The data is bundled in the package, so nothing is fetched at run time.
+
+## Install
 
 ```sh
 pip install machi-regions
 ```
 
-Python 3.11以降で動きます。wheelには `py.typed` が含まれ、型チェッカーは公開関数の戻り値とキーごとの型を参照できます。
+Python 3.11 or later. The wheel includes `py.typed`, so type checkers see the return type of every public function and the type of each key.
 
-## 使い方
+## Usage
 
 ```python
 from machi_regions import (
@@ -26,7 +28,7 @@ from machi_regions import (
     prefectures_by_code,
 )
 
-prefectures = list_prefectures()["items"]          # コード順の47都道府県
+prefectures = list_prefectures()["items"]          # the 47 prefectures in code order
 iwate = prefectures_by_code()["by_code"]["03"]
 hokkaido_options = list_municipalities("01", exclude_designated_cities=True)["items"]
 hokkaido = get_prefecture_with_municipalities("01")
@@ -35,11 +37,11 @@ assert get_prefecture("03")["item"] == iwate
 print(get_municipality("03201")["item"]["name_romaji"])  # Morioka-shi
 ```
 
-キーはスネークケースです（`name_kana`、`municipality_type`、`as_of` など）。レスポンスの外側は辞書、一覧の `items` はコード順のタプル、辞書 `by_code` と各項目は読み取り専用のマッピングです。辞書の列挙順は保証しません。不正・未登録のコードに対し、市区町村一覧は空のタプル、逆引きは `None` を返します。
+Keys are snake_case (`name_kana`, `municipality_type`, `as_of` and so on). Responses are dictionaries, `items` is a tuple in code order, and the `by_code` map and every item are read-only mappings. The iteration order of the map is unspecified. For an invalid or unknown code, the municipality list is an empty tuple and lookups return `None`.
 
-`exclude_designated_cities=True` を指定すると、札幌市などの政令指定都市本体を省き、その行政区を残します。`list_municipalities` と `get_prefecture_with_municipalities` で使えます。
+`exclude_designated_cities=True` leaves out designated cities such as Sapporo and keeps their wards. It works with `list_municipalities` and `get_prefecture_with_municipalities`.
 
-市区町村の一覧と逆引きには `municipality_type` が付きます。値は `MunicipalityType` 型で、`"city"`、`"town"`、`"village"`、`"designated_city"`、`"designated_city_ward"`、`"special_ward"` のいずれかです。
+Municipality lists and lookups carry `municipality_type`, a `MunicipalityType`: one of `"city"`, `"town"`, `"village"`, `"designated_city"`, `"designated_city_ward"` and `"special_ward"`.
 
 ```python
 from machi_regions import MunicipalityType, get_municipality
@@ -50,24 +52,24 @@ if result is not None:
     print(kind)  # village
 ```
 
-郡名は `county`、町・村の名前は `town` に入り、カナとローマ字は `county_kana`、`county_romaji`、`town_kana`、`town_romaji` です。該当しない場合は `None` です。`latitude` と `longitude` はABR代表点の緯度・経度（JGD2011、単位は度）で、代表点がない場合は両方とも `None` です。
+The county is in `county` and a town or village name in `town`, with readings in `county_kana`, `county_romaji`, `town_kana` and `town_romaji`; each is `None` when it does not apply. `latitude` and `longitude` are the registry's representative point in degrees (JGD2011), both `None` when there is no point.
 
-### 名前からの検索
+### Search by name
 
 ```python
 from machi_regions import search_municipalities
 
 found = search_municipalities("福岡県粕屋郡粕屋町", limit=20)
-# 先頭の1件を答えにするのは、完全一致が1件だけのとき
+# Take the first item as the answer only when it is the one exact match
 if found["items"] and found["top_match_type"] == "exact" and found["top_match_count"] == 1:
-    print(found["items"][0]["code"])  # 40349（糟屋郡粕屋町）
+    print(found["items"][0]["code"])  # 40349 (糟屋郡粕屋町)
 ```
 
-`search_prefectures(query)` と `search_municipalities(query, *, prefecture_code=None, exclude_designated_cities=False, limit=None)` は、名前・カナ・ローマ字で検索します。郡を省いた名前、都道府県名を付けた名前、ひらがなでも引けます。「粕屋郡」（正しくは糟屋郡）のような表記揺れは、登録した別名で扱います。結果には、該当件数の `total_matches`、先頭の一致の種類の `top_match_type`、先頭と同じ順位の件数の `top_match_count` が付きます。`limit` に `int` 以外を渡すと `TypeError` です。照合の規則は[名前検索の照合規則](https://github.com/kurashina-design/machi-regions/blob/main/docs/name-search.md)を参照してください。
+`search_prefectures(query)` and `search_municipalities(query, *, prefecture_code=None, exclude_designated_cities=False, limit=None)` search by name, reading or romanized name. A name without the county, a name with the prefecture in front and hiragana also work. Variant spellings such as 粕屋郡 (officially 糟屋郡) are handled by registered aliases. Results also carry the number of matches in `total_matches`, the match type of the first item in `top_match_type` and the number of items ranked equal to it in `top_match_count`. A `limit` that is not an `int` raises `TypeError`. See the [name search matching rules](https://github.com/kurashina-design/machi-regions/blob/main/docs/name-search.md).
 
-### JSONへの変換
+### Converting to JSON
 
-結果をJSONにするには `to_json_compatible` を使います。キーはNode.js版・Java版と同じcamelCaseになります。
+Use `to_json_compatible` to make JSON with the same camelCase keys as the Node.js and Java versions.
 
 ```python
 import json
@@ -77,32 +79,33 @@ print(json.dumps(to_json_compatible(get_prefecture("03")), ensure_ascii=False))
 # {"item": {"code": "03", "name": "岩手県", "nameKana": "イワテケン", ...}, "source": {..., "lastModified": "2024-03-12"}, "asOf": "2026-12-02"}
 ```
 
-スネークケースのキーのままJSONにする場合は `json.dumps(result, default=dict)` を使います。
+To keep the snake_case keys, use `json.dumps(result, default=dict)`.
 
-引数・戻り値・各フィールドの意味は [APIリファレンス](https://github.com/kurashina-design/machi-regions/blob/main/docs/api-reference.md) を参照してください。
+Arguments, results and every field are described in the [API reference](https://github.com/kurashina-design/machi-regions/blob/main/docs/api-reference.md).
 
-## データの出典
+## Data source
 
-デジタル庁「[アドレス・ベース・レジストリ](https://dataset.address-br.digital.go.jp/)」の都道府県マスター、市区町村マスター、各位置参照拡張を Kurashina Design が加工して作成しました。利用条件は[公共データ利用規約（第1.0版）（PDL1.0）](https://www.digital.go.jp/policies/base_registry_address_tos)です。出典と加工内容の詳細はパッケージに同梱した `machi_regions/NOTICE` にあります。
+Processed by Kurashina Design from the prefecture master, the municipality master and their position extensions of the Digital Agency's [Address Base Registry](https://dataset.address-br.digital.go.jp/). The terms of use are the [Public Data License 1.0 (PDL1.0)](https://www.digital.go.jp/policies/base_registry_address_tos). The sources and the processing are described in the bundled `machi_regions/NOTICE`.
 
-## ライセンス
+## License
 
-コードは [Apache License 2.0](https://github.com/kurashina-design/machi-regions/blob/main/LICENSE)、同梱の地域データは公共データ利用規約（第1.0版）（PDL1.0）に従います。パッケージのメタデータでは `Apache-2.0 AND LicenseRef-PDL-1.0` と表します。適用範囲と、データを使うときの出典の書き方は [LICENSING.md](https://github.com/kurashina-design/machi-regions/blob/main/LICENSING.md) を参照してください。machi-regions、Kurashina Design、jomon-imago の名前とロゴはライセンスの許諾に含まれません。
+The code is under the [Apache License 2.0](https://github.com/kurashina-design/machi-regions/blob/main/LICENSE), and the bundled region data under the Public Data License 1.0 (PDL1.0). The package metadata states this as `Apache-2.0 AND LicenseRef-PDL-1.0`. See [LICENSING.md](https://github.com/kurashina-design/machi-regions/blob/main/LICENSING.md) for which terms apply to what and how to credit the data. The names and logos of machi-regions, Kurashina Design and jomon-imago are not licensed.
 
 Copyright 2026 Tomohiro Kaneda (Kurashina Design)
 
-## ソースからのインストールと開発
+## Installing from source and development
 
-リポジトリのルートで実行します。ビルド時に共通のデータと `NOTICE` がパッケージに取り込まれます。
+Run from the repository root. The build copies the shared data and `NOTICE` into the package.
 
 ```sh
 python3 -m pip install ./python
 python3 -m unittest discover -s python/tests
 ```
 
-型情報の配布を確認するには、wheelとmypyを検証用の環境にインストールしてから、リポジトリのルートで `python -m mypy --strict python/tests/public_types.py` を実行します。[コンソールサンプルの起動手順](https://github.com/kurashina-design/machi-regions/blob/main/python/examples/README.md)もあります。
+To check the published types, install the wheel and mypy in a test environment and run `python -m mypy --strict python/tests/public_types.py` from the repository root. There is also a [console example](https://github.com/kurashina-design/machi-regions/blob/main/python/examples/README.md).
 
-## リンク
+## Links
 
-- [ソースコードとほかの言語版](https://github.com/kurashina-design/machi-regions)
-- [不具合の報告](https://github.com/kurashina-design/machi-regions/issues)
+- [Website](https://machi-regions.kurashina.jp/)
+- [Source code and the other languages](https://github.com/kurashina-design/machi-regions)
+- [Report an issue](https://github.com/kurashina-design/machi-regions/issues)

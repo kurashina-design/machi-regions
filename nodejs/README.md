@@ -1,79 +1,89 @@
 # machi-regions
 
-日本の都道府県（47件）と市区町村・行政区（1,918件）の名前・コード・読み・代表点を、オフラインで使うためのライブラリです。フォームの選択肢、送信された地域コードの検証、地域別の集計に使えます。Python版・Java版も同じデータと同じAPIで提供しています。
+[日本語](https://github.com/kurashina-design/machi-regions/blob/main/nodejs/README.ja.md)
 
-- データ基準日: 2026-12-02（デジタル庁 アドレス・ベース・レジストリの 2024-03-12 更新版から抽出し、総務省のコード一覧と照合）
-- コードは先頭のゼロを含む文字列です。都道府県は2桁（`"03"`）、市区町村・行政区は5桁（`"03201"`）です。
-- データはパッケージに同梱しているので、実行時にネットワーク接続は不要です。
+Names, codes, readings and representative points of Japanese prefectures (47) and municipalities and wards (1,918), for offline use. Use it for prefecture and municipality pickers in forms, to validate submitted region codes, and to aggregate by region. Python and Java versions with the same data and API are also available.
 
-## インストール
+- Data as of 2026-12-02: extracted from the Digital Agency's Address Base Registry (files last modified 2024-03-12) and checked against the ministry's list of local government codes.
+- Codes are strings with leading zeros: two digits for prefectures (`"03"`) and five for municipalities and wards (`"03201"`).
+- The data is bundled in the package, so nothing is fetched at run time.
+
+## Install
 
 ```sh
 npm install @kurashina-design/machi-regions
 ```
 
-Node.js 22 以降で動きます（`engines`）。CIでは Node.js 22 と 24 で検証しています。TypeScriptの型定義を同梱しています。
+Node.js 22 or later (`engines`); CI tests Node.js 22 and 24. TypeScript declarations are included.
 
-## 使い方
+## Usage
 
-ES Modules と CommonJS のどちらからも使えます。
+The package works from both ES modules and CommonJS.
 
 ```js
 import { getMunicipality, listMunicipalities, listPrefectures } from "@kurashina-design/machi-regions";
 
-const prefectures = listPrefectures().items;      // コード順の47都道府県
-const iwate = listMunicipalities("03").items;     // 岩手県の市区町村
-const morioka = getMunicipality("03201");         // 未登録のコードなら null
+const prefectures = listPrefectures().items;      // the 47 prefectures in code order
+const iwate = listMunicipalities("03").items;     // municipalities of Iwate
+const morioka = getMunicipality("03201");         // null for an unknown code
 const belongsToIwate = morioka?.item.prefectureCode === "03";
 ```
 
 ```js
 const { listMunicipalities } = require("@kurashina-design/machi-regions");
 
-// 札幌市本体を省き、札幌市中央区などの行政区を残す
+// Leave out Sapporo itself and keep its wards, such as 札幌市中央区
 const hokkaido = listMunicipalities("01", { excludeDesignatedCities: true }).items;
 ```
 
-| 関数 | 結果 |
+| Function | Result |
 | --- | --- |
-| `listPrefectures()` | コード順の都道府県一覧を `items` に返す |
-| `prefecturesByCode()` | 2桁コードから都道府県を引く読み取り専用の辞書を `byCode` に返す。列挙順は保証しない |
-| `listMunicipalities(prefectureCode, options?)` | コード順の市区町村・行政区一覧を `items` に返す。未登録のコードには空の一覧 |
-| `getPrefecture(code)` | 都道府県を `item` に返す。未登録のコードには `null` |
-| `getMunicipality(code)` | 市区町村・行政区の詳細を `item` に返す。未登録のコードには `null` |
-| `getPrefectureWithMunicipalities(code, options?)` | 都道府県とその市区町村・行政区の一覧を返す。未登録のコードには `null` |
-| `searchPrefectures(query)` | 名前・カナ・ローマ字で都道府県を検索し、一致した順に `items` に返す |
-| `searchMunicipalities(query, options?)` | 名前・カナ・ローマ字で市区町村・行政区を検索し、一致した順に `items` に返す |
+| `listPrefectures()` | Prefectures in code order in `items` |
+| `prefecturesByCode()` | A read-only map from two-digit code to prefecture in `byCode`. Its iteration order is unspecified |
+| `listMunicipalities(prefectureCode, options?)` | Municipalities and wards in code order in `items`. An empty list for an unknown code |
+| `getPrefecture(code)` | The prefecture in `item`. `null` for an unknown code |
+| `getMunicipality(code)` | The municipality or ward with details in `item`. `null` for an unknown code |
+| `getPrefectureWithMunicipalities(code, options?)` | The prefecture with its municipalities and wards. `null` for an unknown code |
+| `searchPrefectures(query)` | Prefectures matching a name, reading or romanized name in `items`, best first |
+| `searchMunicipalities(query, options?)` | Municipalities and wards matching a name, reading or romanized name in `items`, best first |
 
-どの結果にも、出典の `source` とデータ基準日の `asOf` が付きます。結果は凍結したオブジェクトで、`JSON.stringify` でそのままJSONにできます。
+Every result carries its source in `source` and the reference date in `asOf`. Results are frozen objects and can be passed to `JSON.stringify` as they are.
 
-### 名前からの検索
+### Search by name
 
 ```js
 import { searchMunicipalities } from "@kurashina-design/machi-regions";
 
 const found = searchMunicipalities("福岡県粕屋郡粕屋町", { limit: 20 });
-// 先頭の1件を答えにするのは、完全一致が1件だけのとき
+// Take the first item as the answer only when it is the one exact match
 if (found.items.length > 0 && found.topMatchType === "exact" && found.topMatchCount === 1) {
-  console.log(found.items[0].code); // "40349"（糟屋郡粕屋町）
+  console.log(found.items[0].code); // "40349" (糟屋郡粕屋町)
 }
 ```
 
-郡を省いた名前、都道府県名を付けた名前、ひらがな、ローマ字でも引けます。「粕屋郡」（正しくは糟屋郡）のような表記揺れは、登録した別名で扱います。結果には、該当件数の `totalMatches`、先頭の一致の種類の `topMatchType`、先頭と同じ順位の件数の `topMatchCount` が付きます。オプションは `prefectureCode`、`excludeDesignatedCities`、`limit` です。
+A name without the county, a name with the prefecture in front, hiragana and romanized names all work. Variant spellings such as 粕屋郡 (officially 糟屋郡) are handled by registered aliases. Results also carry the number of matches in `totalMatches`, the match type of the first item in `topMatchType` and the number of items ranked equal to it in `topMatchCount`. The options are `prefectureCode`, `excludeDesignatedCities` and `limit`.
 
-引数・戻り値・各フィールドの意味は [APIリファレンス](https://github.com/kurashina-design/machi-regions/blob/main/docs/api-reference.md) を参照してください。検索の照合規則は[名前検索の照合規則](https://github.com/kurashina-design/machi-regions/blob/main/docs/name-search.md)にあります。
+Arguments, results and every field are described in the [API reference](https://github.com/kurashina-design/machi-regions/blob/main/docs/api-reference.md), and the matching rules in [name search matching rules](https://github.com/kurashina-design/machi-regions/blob/main/docs/name-search.md).
 
-## データの出典
+## Examples in the repository
 
-デジタル庁「[アドレス・ベース・レジストリ](https://dataset.address-br.digital.go.jp/)」の都道府県マスター、市区町村マスター、各位置参照拡張を Kurashina Design が加工して作成しました。利用条件は[公共データ利用規約（第1.0版）（PDL1.0）](https://www.digital.go.jp/policies/base_registry_address_tos)です。出典と加工内容の詳細はパッケージに同梱した `NOTICE` にあります。
+In `nodejs/` of the [repository](https://github.com/kurashina-design/machi-regions), run `npm ci` and then:
 
-## ライセンス
+- `npm run example:console` prints the results of the public functions. Edit [the console example](https://github.com/kurashina-design/machi-regions/blob/main/nodejs/examples/console/index.mjs) to look at another region.
+- `npm run example` starts a two-level picker at the URL it prints (<http://127.0.0.1:3000> by default). Changing the prefecture clears the municipality and replaces its options, and the server checks that the submitted codes belong together.
 
-コードは [Apache License 2.0](https://github.com/kurashina-design/machi-regions/blob/main/LICENSE)、同梱の地域データは公共データ利用規約（第1.0版）（PDL1.0）に従います。パッケージのメタデータでは `Apache-2.0 AND LicenseRef-PDL-1.0` と表します。適用範囲と、データを使うときの出典の書き方は [LICENSING.md](https://github.com/kurashina-design/machi-regions/blob/main/LICENSING.md) を参照してください。machi-regions、Kurashina Design、jomon-imago の名前とロゴはライセンスの許諾に含まれません。
+## Data source
+
+Processed by Kurashina Design from the prefecture master, the municipality master and their position extensions of the Digital Agency's [Address Base Registry](https://dataset.address-br.digital.go.jp/). The terms of use are the [Public Data License 1.0 (PDL1.0)](https://www.digital.go.jp/policies/base_registry_address_tos). The sources and the processing are described in the bundled `NOTICE`.
+
+## License
+
+The code is under the [Apache License 2.0](https://github.com/kurashina-design/machi-regions/blob/main/LICENSE), and the bundled region data under the Public Data License 1.0 (PDL1.0). The package metadata states this as `Apache-2.0 AND LicenseRef-PDL-1.0`. See [LICENSING.md](https://github.com/kurashina-design/machi-regions/blob/main/LICENSING.md) for which terms apply to what and how to credit the data. The names and logos of machi-regions, Kurashina Design and jomon-imago are not licensed.
 
 Copyright 2026 Tomohiro Kaneda (Kurashina Design)
 
-## リンク
+## Links
 
-- [ソースコードとほかの言語版](https://github.com/kurashina-design/machi-regions)
-- [不具合の報告](https://github.com/kurashina-design/machi-regions/issues)
+- [Website](https://machi-regions.kurashina.jp/)
+- [Source code and the other languages](https://github.com/kurashina-design/machi-regions)
+- [Report an issue](https://github.com/kurashina-design/machi-regions/issues)

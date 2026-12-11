@@ -1,18 +1,20 @@
-# machi-regions Java版
+# machi-regions for Java
 
-全メソッドの引数・戻り値とフィールドは [APIリファレンス](../docs/api-reference.md) を参照してください。
+[日本語](README.ja.md)
 
-実行環境はJava 8以降です。ソースからのビルドにはJDK 17以降とMavenを使い、Java 8向けにコンパイルします。ビルド時にリポジトリ共通の [regions.json](../data/regions.json) をJARに同梱します。実行時はJAR内のJSONを読み込むため、データの取得にネットワーク接続は不要です。
+Every method's arguments and results and every field are described in the [API reference](../docs/api-reference.md).
 
-## ビルドとテスト
+It runs on Java 8 or later. Building from source needs JDK 17 or later and Maven, and compiles for Java 8. The build bundles the shared [regions.json](../data/regions.json) in the JAR, and the library reads it from the JAR, so no network connection is needed for the data.
 
-リポジトリのルートで実行します。
+## Build and test
+
+Run from the repository root.
 
 ```sh
 mvn -f java/pom.xml verify
 ```
 
-Node.js版・Python版と同じ[共通テストケース](../tests/api-cases.json)を実行し、`java/target/machi-regions-0.0.0.jar` を生成します。別のローカルMavenプロジェクトから使う場合は `mvn -f java/pom.xml install` を実行し、次の依存関係を追加してください。Mavenが実行時のJSON読み込みに使うJacksonも解決します。
+This runs the same [shared test cases](../tests/api-cases.json) as the Node.js and Python versions and produces `java/target/machi-regions-0.0.0.jar`. To use it from another local Maven project, run `mvn -f java/pom.xml install` and add the following dependency. Maven also resolves Jackson, which the library uses to read the JSON at run time.
 
 ```xml
 <dependency>
@@ -22,17 +24,17 @@ Node.js版・Python版と同じ[共通テストケース](../tests/api-cases.jso
 </dependency>
 ```
 
-Maven Central では `jp.kurashina:machi-regions` として公開する予定です。`0.0.0` は開発版の番号で、最初の版は `1.0.0` です。Javaのパッケージ名とモジュール名（`Automatic-Module-Name`）は `jp.kurashina.machiregions` です。
+It is published on Maven Central as `jp.kurashina:machi-regions`. The Java package and module name (`Automatic-Module-Name`) is `jp.kurashina.machiregions`.
 
-`mvn verify` は、本体のJARのほかにソースJARとJavadoc JARも生成します。3つのJARには `META-INF/` に `LICENSE`、`LICENSING.md`、`NOTICE` が入ります。[Package CI](../.github/workflows/ci.yml) は共通テストをJava 8で実行し、生成したJARの同梱データが共通データと一致すること、JARと実行時の依存関係だけを使って別のディレクトリからJava 8でAPIを呼び出せることを確かめます。
+Besides the main JAR, `mvn verify` produces a sources JAR and a Javadoc JAR. All three JARs carry `LICENSE`, `LICENSING.md` and `NOTICE` in `META-INF/`. [Package CI](../.github/workflows/ci.yml) runs the shared tests on Java 8, checks that the data bundled in the JAR matches the shared data, and calls the API on Java 8 from another directory using only the JAR and its run-time dependencies.
 
 ## API
 
-`municipalityType()` は `MachiRegions.MunicipalityType` を返します。たとえば札幌市中央区は `DESIGNATED_CITY_WARD` で、JacksonでJSONにすると `"municipalityType": "designated_city_ward"` になります。
+Result types (`Prefecture`, `Municipality`, `RegionList` and so on) are read-only and are created only by this library's methods; they have no public constructors.
 
-結果の型（`Prefecture`、`Municipality`、`RegionList` など）は読み取り専用で、このライブラリのメソッドだけが作ります。公開のコンストラクタはありません。
+`municipalityType()` returns a `MachiRegions.MunicipalityType`. For example, 札幌市中央区 is `DESIGNATED_CITY_WARD`, and Jackson writes it as `"municipalityType": "designated_city_ward"`.
 
-市区町村の一覧と逆引きでは、`county()` と `town()` で郡名と町・村の名前を取得できます。カナとローマ字は `countyKana()`、`countyRomaji()`、`townKana()`、`townRomaji()` です。該当しない場合は `null` です。
+Municipality lists and lookups give the county in `county()` and a town or village name in `town()`, with readings in `countyKana()`, `countyRomaji()`, `townKana()` and `townRomaji()`. Each is `null` when it does not apply.
 
 ```java
 import jp.kurashina.machiregions.MachiRegions;
@@ -51,24 +53,24 @@ public class Example {
 }
 ```
 
-| メソッド | 結果 |
+| Method | Result |
 | --- | --- |
-| `listPrefectures()` | コード順の都道府県一覧を `items()` に返す |
-| `prefecturesByCode()` | 2桁コードをキーにした都道府県の読み取り専用マップを `byCode()` に返す |
-| `listMunicipalities(prefectureCode)` | 市区町村・行政区のコード順の一覧を `items()` に返す |
-| `getPrefecture(code)` | 都道府県を `item()` に返す |
-| `getMunicipality(code)` | 市区町村・行政区を `item()` に返す。所属都道府県コードは `item().prefectureCode()` で取得できる |
-| `getPrefectureWithMunicipalities(prefectureCode)` | 都道府県の項目をトップレベルに、市区町村・行政区の一覧を `municipalities()` に返す |
-| `searchPrefectures(query)` | 名前・カナ・ローマ字で都道府県を検索し、一致した順に `items()` に返す |
-| `searchMunicipalities(query, options)` | 名前・カナ・ローマ字で市区町村・行政区を検索し、一致した順に `items()` に返す。`options` は省略できる |
+| `listPrefectures()` | Prefectures in code order in `items()` |
+| `prefecturesByCode()` | A read-only map from two-digit code to prefecture in `byCode()` |
+| `listMunicipalities(prefectureCode)` | Municipalities and wards in code order in `items()` |
+| `getPrefecture(code)` | The prefecture in `item()` |
+| `getMunicipality(code)` | The municipality or ward in `item()`. `item().prefectureCode()` gives its prefecture code |
+| `getPrefectureWithMunicipalities(prefectureCode)` | The prefecture's fields at the top level and its municipalities and wards in `municipalities()` |
+| `searchPrefectures(query)` | Prefectures matching a name, reading or romanized name in `items()`, best first |
+| `searchMunicipalities(query, options)` | Municipalities and wards matching a name, reading or romanized name in `items()`, best first. `options` can be omitted |
 
-各結果には `source()` と `asOf()` が付きます。コードは先頭のゼロを含む文字列です。不正・未登録のコードに対し、`listMunicipalities` は空の一覧を、3つの `get` メソッドは `null` を返します。コード辞書の列挙順は保証しません。
+Every result has `source()` and `asOf()`. Codes are strings with leading zeros. For an invalid or unknown code, `listMunicipalities` returns an empty list and the three `get` methods return `null`. The iteration order of the code map is unspecified.
 
-都道府県と市区町村・行政区の `latitude()` と `longitude()` は、ABR代表点の緯度と経度（JGD2011）を `Double` で返します。代表点がない場合は両方とも `null` です。
+`latitude()` and `longitude()` of prefectures, municipalities and wards return the registry's representative point (JGD2011) as `Double`. Both are `null` when there is no point.
 
-`listMunicipalities` と `getPrefectureWithMunicipalities` の第2引数に `true` を渡すと、札幌市などの政令指定都市本体を省き、その行政区を残します。第2引数を省略すると `false` になります。
+Passing `true` as the second argument of `listMunicipalities` and `getPrefectureWithMunicipalities` leaves out designated cities such as Sapporo and keeps their wards. Without it, the argument is `false`.
 
-### 名前からの検索
+### Search by name
 
 ```java
 MachiRegions.RegionSearchResult<MachiRegions.Municipality> found = MachiRegions.searchMunicipalities(
@@ -76,8 +78,8 @@ MachiRegions.RegionSearchResult<MachiRegions.Municipality> found = MachiRegions.
         MachiRegions.MunicipalitySearchOptions.builder().limit(20).build());
 if (!found.items().isEmpty() && found.topMatchType() == MachiRegions.MatchType.EXACT
         && found.topMatchCount() == 1) {
-    System.out.println(found.items().get(0).code()); // 40349（糟屋郡粕屋町）
+    System.out.println(found.items().get(0).code()); // 40349 (糟屋郡粕屋町)
 }
 ```
 
-検索結果には `items()` のほかに、該当件数の `totalMatches()`、先頭の一致の種類の `topMatchType()`、先頭と同じ順位の件数の `topMatchCount()` が付きます。`MunicipalitySearchOptions.builder()` では `prefectureCode`、`excludeDesignatedCities`、`limit` を指定できます。照合の規則は[名前検索の照合規則](../docs/name-search.md)を参照してください。
+Besides `items()`, a search result has the number of matches in `totalMatches()`, the match type of the first item in `topMatchType()` and the number of items ranked equal to it in `topMatchCount()`. `MunicipalitySearchOptions.builder()` sets `prefectureCode`, `excludeDesignatedCities` and `limit`. See the [name search matching rules](../docs/name-search.md).
