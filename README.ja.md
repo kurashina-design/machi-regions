@@ -7,7 +7,7 @@
 - 都道府県47件と市区町村・行政区1,918件。それぞれにコード、名前、カタカナ読み、ローマ字表記、代表点があります。市区町村には区分と郡も入ります。
 - コードは先頭のゼロを含む文字列です。都道府県は2桁（`"03"`）、市区町村・行政区は5桁（`"03201"`）です。
 - データは各パッケージに同梱しているので、実行時に何も取得しません。
-- デジタル庁の[アドレス・ベース・レジストリ](https://dataset.address-br.digital.go.jp/)から作り、2026-12-02に総務省の全国地方公共団体コードの一覧と照合しました（`asOf`）。
+- デジタル庁の[アドレス・ベース・レジストリ](https://dataset.address-br.digital.go.jp/)から作り、2026-12-11に総務省の全国地方公共団体コードの一覧と照合しました（`asOf`）。
 
 Webサイトとドキュメント: <https://machi-regions.kurashina.jp/ja>
 
@@ -117,7 +117,7 @@ npm run preview   # 書き出したサイトを http://localhost:4710 で確認
 ```sh
 (cd nodejs && npm run build)
 mvn -q -f java/pom.xml -DskipTests package dependency:copy-dependencies -DincludeScope=runtime
-python3 scripts/site_snippets.py write --java-classpath "java/target/machi-regions-0.0.0.jar:java/target/dependency/*"
+python3 scripts/site_snippets.py write --java-classpath "java/target/machi-regions-1.0.0.jar:java/target/dependency/*"
 ```
 
 ## 再生成
@@ -146,7 +146,7 @@ python3 scripts/generate_regions.py \
   --city-pos /tmp/mt_city_pos_all.csv.zip \
   --pref-pos-last-modified 2024-03-12 \
   --city-pos-last-modified 2024-03-14 \
-  --as-of 2026-12-02 \
+  --as-of 2026-12-11 \
   --output data/regions.json
 
 curl -fL https://www.soumu.go.jp/main_content/000925835.xlsx -o /tmp/mic-codes.xlsx  # 総務省のページから最新のExcelファイルのURLを確かめる

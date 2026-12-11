@@ -59,5 +59,5 @@ Output:
 
 ```text
 出典: デジタル庁「アドレス・ベース・レジストリ 市区町村マスター」（2024-03-12更新）を Kurashina Design が machi-regions で加工
-as of 2026-12-02, PDL-1.0, https://dataset.address-br.digital.go.jp/
+as of 2026-12-11, PDL-1.0, https://dataset.address-br.digital.go.jp/
 ```

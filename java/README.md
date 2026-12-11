@@ -14,13 +14,13 @@ Run from the repository root.
 mvn -f java/pom.xml verify
 ```
 
-This runs the same [shared test cases](../tests/api-cases.json) as the Node.js and Python versions and produces `java/target/machi-regions-0.0.0.jar`. To use it from another local Maven project, run `mvn -f java/pom.xml install` and add the following dependency. Maven also resolves Jackson, which the library uses to read the JSON at run time.
+This runs the same [shared test cases](../tests/api-cases.json) as the Node.js and Python versions and produces `java/target/machi-regions-1.0.0.jar`. To use it from another local Maven project, run `mvn -f java/pom.xml install` and add the following dependency. Maven also resolves Jackson, which the library uses to read the JSON at run time.
 
 ```xml
 <dependency>
   <groupId>jp.kurashina</groupId>
   <artifactId>machi-regions</artifactId>
-  <version>0.0.0</version>
+  <version>1.0.0</version>
 </dependency>
 ```
 

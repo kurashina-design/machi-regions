@@ -14,13 +14,13 @@
 mvn -f java/pom.xml verify
 ```
 
-Node.js版・Python版と同じ[共通テストケース](../tests/api-cases.json)を実行し、`java/target/machi-regions-0.0.0.jar` を生成します。別のローカルMavenプロジェクトから使う場合は `mvn -f java/pom.xml install` を実行し、次の依存関係を追加してください。Mavenが実行時のJSON読み込みに使うJacksonも解決します。
+Node.js版・Python版と同じ[共通テストケース](../tests/api-cases.json)を実行し、`java/target/machi-regions-1.0.0.jar` を生成します。別のローカルMavenプロジェクトから使う場合は `mvn -f java/pom.xml install` を実行し、次の依存関係を追加してください。Mavenが実行時のJSON読み込みに使うJacksonも解決します。
 
 ```xml
 <dependency>
   <groupId>jp.kurashina</groupId>
   <artifactId>machi-regions</artifactId>
-  <version>0.0.0</version>
+  <version>1.0.0</version>
 </dependency>
 ```
 

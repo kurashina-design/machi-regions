@@ -27,7 +27,7 @@ Terms of use: Public Data License 1.0 (PDL1.0)
   https://www.digital.go.jp/policies/base_registry_address_tos
 
 Main processing
-- Extracted the prefectures, municipalities and wards valid on 2026-12-02 according to their start
+- Extracted the prefectures, municipalities and wards valid on 2026-12-11 according to their start
   and end dates. This is the date on which the files above were confirmed to be the latest and
   their codes and names were confirmed to match the list of prefecture and municipality codes of
   the Ministry of Internal Affairs and Communications.
@@ -68,7 +68,7 @@ The SHA-256 of each CSV and its download URL are recorded in sources of regions.
   https://www.digital.go.jp/policies/base_registry_address_tos
 
 主な加工内容
-- 施行日・廃止日に基づき、2026-12-02 時点で有効な都道府県と市区町村・行政区を抽出した。この日付は、
+- 施行日・廃止日に基づき、2026-12-11 時点で有効な都道府県と市区町村・行政区を抽出した。この日付は、
   上記の配布ファイルが最新であることと、総務省「都道府県コード及び市区町村コード」とコード・名前が
   一致することを確かめた日である。
 - 2桁の都道府県コードと5桁の市区町村コードを取り出した（6桁コードは検証にのみ使用）。

@@ -1,6 +1,6 @@
 {
   "name": "@kurashina-design/machi-regions-mcp",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Offline MCP server for Japanese prefecture and municipality data / 日本の都道府県・市区町村のデータを返すローカルの MCP サーバー",
   "author": {
     "name": "Tomohiro Kaneda (Kurashina Design)",
@@ -33,7 +33,7 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@kurashina-design/machi-regions": "0.0.0",
+    "@kurashina-design/machi-regions": "1.0.0",
     "@modelcontextprotocol/server": "2.4.0",
     "zod": "4.6.7"
   },

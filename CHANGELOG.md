@@ -17,7 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 The date of the data is given by `asOf` and `source.lastModified` in every response, not by the
 version number.
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-11
 
 The first release.
 
@@ -48,7 +48,7 @@ The first release.
 - Built from the prefecture and municipality masters and their position extensions of the
   Digital Agency's Address Base Registry, last modified 2024-03-12, and checked against the
   latest Address Base Registry files and the Ministry of Internal Affairs and Communications'
-  list of local government codes on 2026-12-02 (`asOf`).
+  list of local government codes on 2026-12-11 (`asOf`).
 
 ### License
 

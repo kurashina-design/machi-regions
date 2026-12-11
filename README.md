@@ -7,7 +7,7 @@ Names and codes of Japanese prefectures, municipalities and the wards of designa
 - 47 prefectures and 1,918 municipalities and wards, each with its code, name, katakana reading, romanized name and representative point. Municipalities also carry their type and county.
 - Codes are strings with leading zeros: two digits for prefectures (`"03"`) and five for municipalities and wards (`"03201"`).
 - The data is bundled in every package, so nothing is fetched at run time.
-- Built from the Digital Agency's [Address Base Registry](https://dataset.address-br.digital.go.jp/) and checked against the Ministry of Internal Affairs and Communications' list of local government codes on 2026-12-02 (`asOf`).
+- Built from the Digital Agency's [Address Base Registry](https://dataset.address-br.digital.go.jp/) and checked against the Ministry of Internal Affairs and Communications' list of local government codes on 2026-12-11 (`asOf`).
 
 Website and documentation: <https://machi-regions.kurashina.jp/>
 
@@ -117,7 +117,7 @@ The last section of each example, "In each language", is made from the Node.js, 
 ```sh
 (cd nodejs && npm run build)
 mvn -q -f java/pom.xml -DskipTests package dependency:copy-dependencies -DincludeScope=runtime
-python3 scripts/site_snippets.py write --java-classpath "java/target/machi-regions-0.0.0.jar:java/target/dependency/*"
+python3 scripts/site_snippets.py write --java-classpath "java/target/machi-regions-1.0.0.jar:java/target/dependency/*"
 ```
 
 ## Regenerating the data
@@ -146,7 +146,7 @@ python3 scripts/generate_regions.py \
   --city-pos /tmp/mt_city_pos_all.csv.zip \
   --pref-pos-last-modified 2024-03-12 \
   --city-pos-last-modified 2024-03-14 \
-  --as-of 2026-12-02 \
+  --as-of 2026-12-11 \
   --output data/regions.json
 
 curl -fL https://www.soumu.go.jp/main_content/000925835.xlsx -o /tmp/mic-codes.xlsx  # check the latest file URL on the ministry's page

@@ -4,7 +4,7 @@
 
 Names, codes, readings and representative points of Japanese prefectures (47) and municipalities and wards (1,918), for offline use. Use it for prefecture and municipality pickers in forms, to validate submitted region codes, and to aggregate by region. Python and Java versions with the same data and API are also available.
 
-- Data as of 2026-12-02: extracted from the Digital Agency's Address Base Registry (files last modified 2024-03-12) and checked against the ministry's list of local government codes.
+- Data as of 2026-12-11: extracted from the Digital Agency's Address Base Registry (files last modified 2024-03-12) and checked against the ministry's list of local government codes.
 - Codes are strings with leading zeros: two digits for prefectures (`"03"`) and five for municipalities and wards (`"03201"`).
 - The data is bundled in the package, so nothing is fetched at run time.
 

@@ -1,6 +1,6 @@
 {
   "name": "@kurashina-design/machi-regions",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Offline data and name search for Japanese prefectures and municipalities, for Java, Node.js, and Python, built from the Digital Agency's Address Base Registry / デジタル庁のアドレス・ベース・レジストリによる、日本の都道府県・市区町村のオフラインデータと名前検索ライブラリ（Java・Node.js・Python）",
   "author": {
     "name": "Tomohiro Kaneda (Kurashina Design)",

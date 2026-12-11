@@ -87,5 +87,5 @@ code,name,nameKana,municipalityType,latitude,longitude
 16323,中新川郡立山町,ナカニイカワグンタテヤママチ,town,36.663346,137.313658
 16342,下新川郡入善町,シモニイカワグンニュウゼンマチ,town,36.933578,137.502128
 16343,下新川郡朝日町,シモニイカワグンアサヒマチ,town,36.946179,137.559868
-# デジタル庁 アドレス・ベース・レジストリ 市区町村マスター, processed by Kurashina Design, as of 2026-12-02
+# デジタル庁 アドレス・ベース・レジストリ 市区町村マスター, processed by Kurashina Design, as of 2026-12-11
 ```

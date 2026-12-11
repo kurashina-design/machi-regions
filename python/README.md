@@ -4,7 +4,7 @@
 
 Names, codes, readings and representative points of Japanese prefectures (47) and municipalities and wards (1,918), for offline use. Use it for prefecture and municipality pickers in forms, to validate submitted region codes, and to aggregate by region. Node.js and Java versions with the same data and API are also available.
 
-- Data as of 2026-12-02: extracted from the Digital Agency's Address Base Registry (files last modified 2024-03-12) and checked against the ministry's list of local government codes.
+- Data as of 2026-12-11: extracted from the Digital Agency's Address Base Registry (files last modified 2024-03-12) and checked against the ministry's list of local government codes.
 - Codes are strings with leading zeros: two digits for prefectures (`"03"`) and five for municipalities and wards (`"03201"`).
 - The data is bundled in the package, so nothing is fetched at run time.
 
@@ -76,7 +76,7 @@ import json
 from machi_regions import get_prefecture, to_json_compatible
 
 print(json.dumps(to_json_compatible(get_prefecture("03")), ensure_ascii=False))
-# {"item": {"code": "03", "name": "岩手県", "nameKana": "イワテケン", ...}, "source": {..., "lastModified": "2024-03-12"}, "asOf": "2026-12-02"}
+# {"item": {"code": "03", "name": "岩手県", "nameKana": "イワテケン", ...}, "source": {..., "lastModified": "2024-03-12"}, "asOf": "2026-12-11"}
 ```
 
 To keep the snake_case keys, use `json.dumps(result, default=dict)`.
