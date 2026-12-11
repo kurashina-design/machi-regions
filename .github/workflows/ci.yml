@@ -77,7 +77,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/npm-packages"
           npm ci --prefix nodejs
           npm pack ./nodejs --pack-destination "$RUNNER_TEMP/npm-packages"
-          core_packages=("$RUNNER_TEMP"/npm-packages/kurashina-design-machi-regions-0.0.0.tgz)
+          core_packages=("$RUNNER_TEMP"/npm-packages/kurashina-design-machi-regions-[0-9]*.tgz)
           npm install --prefix mcp --ignore-scripts --no-save --no-audit --no-fund "${core_packages[@]}"
           npm test --prefix mcp
           npm pack ./mcp --pack-destination "$RUNNER_TEMP/npm-packages"
@@ -90,11 +90,11 @@ jobs:
           npm install --prefix "$consumer" --offline --ignore-scripts --no-audit --no-fund \
             "${packages[@]}" @modelcontextprotocol/client@2.4.0
           node "$consumer/test/package-smoke.mjs"
-          tar -tzf "$RUNNER_TEMP/npm-packages/kurashina-design-machi-regions-mcp-0.0.0.tgz" \
+          tar -tzf "$RUNNER_TEMP"/npm-packages/kurashina-design-machi-regions-mcp-[0-9]*.tgz \
             | grep -Fx 'package/LICENSE'
-          tar -tzf "$RUNNER_TEMP/npm-packages/kurashina-design-machi-regions-mcp-0.0.0.tgz" \
+          tar -tzf "$RUNNER_TEMP"/npm-packages/kurashina-design-machi-regions-mcp-[0-9]*.tgz \
             | grep -Fx 'package/LICENSING.md'
-          tar -tzf "$RUNNER_TEMP/npm-packages/kurashina-design-machi-regions-mcp-0.0.0.tgz" \
+          tar -tzf "$RUNNER_TEMP"/npm-packages/kurashina-design-machi-regions-mcp-[0-9]*.tgz \
             | grep -Fx 'package/NOTICE'
       - uses: actions/upload-artifact@v7
         if: matrix.node == '24'
@@ -115,6 +115,8 @@ jobs:
         with:
           # The oldest Python still supported (until 2027-10-31) and the minimum in pyproject.toml.
           python-version: '3.11'
+      - name: Check that every package and install example uses the same version
+        run: python3 scripts/check_versions.py
       # The same script runs locally through docker-compose.yml.
       - name: Build sdist and wheel, verify bundled data, and test and type-check the installed wheel
         run: scripts/ci/python-package.sh "$RUNNER_TEMP"

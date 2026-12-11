@@ -59,7 +59,7 @@ search_municipalities("粕屋町")["items"][0]["code"]  # "40349"`,
     code: `<dependency>
   <groupId>jp.kurashina</groupId>
   <artifactId>machi-regions</artifactId>
-  <version><!-- latest --></version>
+  <version>0.0.0</version>
 </dependency>
 
 MachiRegions.searchMunicipalities("粕屋町").items().get(0).code(); // "40349"`,

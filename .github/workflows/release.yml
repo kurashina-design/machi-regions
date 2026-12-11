@@ -1,0 +1,142 @@
+name: Release
+
+# Publishes to one registry per run. Start it from the Actions tab, choose the release tag
+# (for example v1.0.0) under "Use workflow from", and pick the target. Each publishing job runs
+# in a GitHub environment, so a required reviewer must approve before anything is published.
+#
+# The first npm versions of both packages and every Maven Central version are published by
+# hand; see RELEASING in the internal repository. The npm targets are for later versions, once
+# each package has this workflow registered as its trusted publisher. Publish the core package
+# before the MCP server, which depends on the same version of it.
+#
+# The workflow file name and environment names are registered as trusted publishers on PyPI,
+# TestPyPI and npm. Renaming them breaks publishing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Registry to publish to
+        type: choice
+        required: true
+        options:
+          - testpypi
+          - pypi
+          - npm
+          - npm-mcp
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Require one version everywhere and the matching release tag
+        run: python3 scripts/check_versions.py --tag "$GITHUB_REF"
+
+  python-dist:
+    needs: check
+    if: inputs.target == 'testpypi' || inputs.target == 'pypi'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      # The same build and checks as Package CI: sdist, wheel from the sdist, bundled data,
+      # shared tests against the installed wheel and mypy --strict.
+      - name: Build and test the sdist and wheel
+        run: scripts/ci/python-package.sh "$RUNNER_TEMP"
+      - name: Check the package metadata and README
+        run: |
+          "$RUNNER_TEMP/python-build/bin/python" -m pip install --quiet "twine==7.0.0"
+          "$RUNNER_TEMP/python-build/bin/python" -m twine check --strict "$RUNNER_TEMP"/python-packages/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-dist
+          path: ${{ runner.temp }}/python-packages/
+          if-no-files-found: error
+
+  testpypi:
+    needs: python-dist
+    if: inputs.target == 'testpypi'
+    runs-on: ubuntu-24.04
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/machi-regions/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  pypi:
+    needs: python-dist
+    if: inputs.target == 'pypi'
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/machi-regions/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  npm:
+    needs: check
+    if: inputs.target == 'npm' || inputs.target == 'npm-mcp'
+    runs-on: ubuntu-24.04
+    environment:
+      name: npm
+      url: ${{ inputs.target == 'npm' && 'https://www.npmjs.com/package/@kurashina-design/machi-regions' || 'https://www.npmjs.com/package/@kurashina-design/machi-regions-mcp' }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+      - name: Require npm 11.5.1 or later for trusted publishing
+        run: node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)' "$(npm --version)"
+      - name: Test and publish the core package
+        if: inputs.target == 'npm'
+        working-directory: nodejs
+        run: |
+          npm ci
+          npm test
+          npm publish --access public
+      # The MCP server installs the core package of the same version from npm, so that version
+      # must already be published.
+      - name: Test and publish the MCP server
+        if: inputs.target == 'npm-mcp'
+        working-directory: mcp
+        run: |
+          npm ci
+          npm test
+          npm publish --access public
