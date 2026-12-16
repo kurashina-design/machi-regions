@@ -18,11 +18,13 @@ Package metadata states that both are included with the SPDX expression `Apache-
 
 ### Using the region data
 
-The region data is processed by Kurashina Design from the Digital Agency's Address Base Registry. Under PDL1.0, credit the source when you redistribute the data or publish something made with it. For example:
+The region data is processed by Kurashina Design from the Digital Agency's Address Base Registry, and the Digital Agency's [Public Data License 1.0](https://www.digital.go.jp/policies/base_registry_address_tos) (PDL1.0) applies to it. Those terms ask anyone who uses the data to credit the source and, when the data is edited or processed, to say so and by whom. They also say processed data must not be presented as if it were the government's original, unprocessed data.
+
+This line can be used as is to credit the source:
 
 > Source: Address Base Registry, Digital Agency (processed by Kurashina Design in machi-regions)
 
-If you process the data further, say so as well. Processed data must not be published or used as if the Digital Agency had made it. Check the [terms of use](https://www.digital.go.jp/policies/base_registry_address_tos) for the exact conditions.
+See the [terms of use](https://www.digital.go.jp/policies/base_registry_address_tos) for the exact conditions.
 
 ### Names and brands
 
@@ -44,11 +46,13 @@ machi-regions は、コードとデータで適用される条件が異なりま
 
 ### 地域データを使うとき
 
-地域データは、デジタル庁「アドレス・ベース・レジストリ」を Kurashina Design が加工したものです。PDL1.0 に従い、データを再配布したり、データを使った成果物を公開したりするときは、出典を記載してください。記載例:
+地域データは、デジタル庁「アドレス・ベース・レジストリ」を Kurashina Design が加工したもので、デジタル庁の[公共データ利用規約（第1.0版）](https://www.digital.go.jp/policies/base_registry_address_tos)（PDL1.0）が適用されます。この規約は、データを利用する際に出典を記載すること、編集・加工した場合はその旨と主体を記載することを定めています。また、加工した情報を、国が作成した未加工のもののように公表・利用することを禁じています。
+
+出典の記載には、次の文をそのまま使えます。
 
 > 出典: デジタル庁「アドレス・ベース・レジストリ」（Kurashina Design が machi-regions で加工）
 
-データをさらに加工した場合は、加工したことも記載してください。加工したデータを、デジタル庁が作成したかのように公表・利用することはできません。正確な条件は[利用規約](https://www.digital.go.jp/policies/base_registry_address_tos)を確認してください。
+条件の詳細は、デジタル庁の[利用規約](https://www.digital.go.jp/policies/base_registry_address_tos)で確かめてください。
 
 ### 名前とブランド
 
