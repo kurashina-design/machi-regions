@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="98" viewBox="0 0 56 98">
+  <!-- One tile of asanoha, the hemp leaf pattern: a grid of triangles, each with three lines from its corners to its center. -->
+  <g fill="none" stroke="#000">
+    <path d="M0 0H56M0 49H56M0 98H56M0 0 56 98M56 0 0 98"/>
+    <path d="M0 0 28 16.33 56 0M0 32.67 28 49 56 32.67M0 65.33 28 49 56 65.33M0 98 28 81.67 56 98"/>
+    <path d="M0 0V32.67M56 0V32.67M28 16.33V81.67M0 65.33V98M56 65.33V98"/>
+  </g>
+</svg>
