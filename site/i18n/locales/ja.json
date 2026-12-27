@@ -1,5 +1,6 @@
 {
   "nav": {
+    "searchPlaceholder": "ドキュメントと使用例を検索",
     "docs": "ドキュメント",
     "examples": "使用例",
     "github": "GitHub リポジトリ",
@@ -93,10 +94,15 @@
     "toc": "このページの内容"
   },
   "footer": {
-    "by": "オープンソースの提供",
-    "copyright": "© 2026 Tomohiro Kaneda (Kurashina Design) · コード: Apache-2.0 · データ: PDL 1.0",
-    "attribution": "出典: デジタル庁「アドレス・ベース・レジストリ」（Kurashina Design が machi-regions で加工）",
-    "builtWith": "{nuxt}、{ui}、{content} で作成しています。"
+    "label": "フッター",
+    "about": "machi-regions は Kurashina\u00a0Design のオープンソース（コード: Apache-2.0、データ: PDL 1.0）",
+    "read": "読む",
+    "gettingStarted": "はじめに",
+    "nameSearch": "名前検索",
+    "install": "入手する",
+    "connect": "つながる",
+    "source": "出典: デジタル庁「アドレス・ベース・レジストリ」（Kurashina Design が machi-regions で加工）",
+    "copyright": "© 2026 Tomohiro Kaneda (Kurashina Design)"
   },
   "notFound": "ページが見つかりません",
   "types": {

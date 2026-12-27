@@ -1,5 +1,6 @@
 {
   "nav": {
+    "searchPlaceholder": "Search docs and examples",
     "docs": "Docs",
     "examples": "Examples",
     "github": "GitHub repository",
@@ -93,10 +94,15 @@
     "toc": "On this page"
   },
   "footer": {
-    "by": "An open source project by",
-    "copyright": "© 2026 Tomohiro Kaneda (Kurashina Design) · Code: Apache-2.0 · Data: PDL 1.0",
-    "attribution": "Source: Digital Agency, Address Base Registry (processed by Kurashina Design with machi-regions)",
-    "builtWith": "Built with {nuxt}, {ui} and {content}."
+    "label": "Footer",
+    "about": "machi-regions is open source by Kurashina\u00a0Design (code: Apache-2.0, data: PDL 1.0)",
+    "read": "Read",
+    "gettingStarted": "Getting started",
+    "nameSearch": "Name search",
+    "install": "Install",
+    "connect": "Connect",
+    "source": "Source: Digital Agency, Address Base Registry (processed by Kurashina Design with machi-regions)",
+    "copyright": "© 2026 Tomohiro Kaneda (Kurashina Design)"
   },
   "notFound": "Page not found",
   "types": {
