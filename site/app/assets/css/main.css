@@ -8,6 +8,37 @@
     "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
 }
 
+/* The light accent is the blue counterpart of the red one in dark mode. */
+:root {
+  --ui-primary: #145ad4;
+}
+
+/* Dark mode uses a near-black blue with a red accent, which is a little lighter
+   as text, to stay readable on the background. */
+.dark {
+  --ui-bg: #0d1117;
+  --ui-bg-muted: #181d25;
+  --ui-bg-elevated: #181d25;
+  --ui-bg-accented: #2b323c;
+  --ui-border: #1f262f;
+  --ui-border-muted: #2b323c;
+  --ui-border-accented: #454f5f;
+  --ui-text-dimmed: #89919c;
+  --ui-text-muted: #a8afba;
+  --ui-text-toned: #c9ced5;
+  --ui-text: #e1e5ea;
+  --ui-text-inverted: #0d1117;
+  --ui-primary: #ea346b;
+}
+
+/* Filled buttons and the selected tab carry the accent itself, with white text. */
+.dark :is(.bg-primary.text-inverted, [role="tablist"] > .bg-primary) {
+  --ui-primary: #d4145a;
+}
+.dark :is(.bg-primary.text-inverted, [role="tab"][data-state="active"]) {
+  --ui-text-inverted: #ffffff;
+}
+
 :lang(ja) {
   line-break: strict;
 }
